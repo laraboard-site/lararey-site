@@ -106,8 +106,8 @@ p { margin: 0; }
 .preview-banner { position: sticky; top: 0; z-index: 99; margin: 0; padding: 8px 14px; font: 600 0.8rem/1.4 var(--sans); background: #b3261e; color: #fff; text-align: center; }
 
 /* shared section frame */
-.best, .meet, .final { padding: 56px var(--gutter); }
-.section-head { max-width: 1120px; margin: 0 auto 28px; }
+.best, .meet, .final { padding: 40px var(--gutter); }
+.section-head { max-width: 1120px; margin: 0 auto 20px; }
 .section-head .eyebrow, .meet .eyebrow { color: var(--gold-ink); }
 .best h2, .meet h2 { font-size: clamp(2.1rem, 8.6vw, 3.4rem); margin-top: 8px; }
 .aside { max-width: 1120px; margin: 28px auto 0; color: var(--ink-soft); }
@@ -117,7 +117,7 @@ p { margin: 0; }
 .best { background: var(--paper); }
 
 /* the discovery map (owner 3 Dec, GPT-20261204-2140; preview only): three doors, joined by a line, then Coming soon */
-.discover { padding: 52px var(--gutter) 56px; background: var(--night-2); color: var(--light); }
+.discover { padding: 40px var(--gutter) 44px; background: var(--night-2); color: var(--light); }
 .discover .section-head .eyebrow { color: var(--gold); }
 .discover h2 { font-size: clamp(2rem, 8.4vw, 3.2rem); margin-top: 8px; color: var(--light); }
 .discover-lead { margin: 14px 0 0; max-width: 620px; color: var(--light-soft); font-size: clamp(1rem, 4.2vw, 1.12rem); }
@@ -162,7 +162,7 @@ p { margin: 0; }
 .meet .aside { margin-top: 18px; }
 
 /* 04 final */
-.final { background: var(--night); color: var(--light); text-align: center; padding-top: 84px; padding-bottom: 84px; }
+.final { background: var(--night); color: var(--light); text-align: center; padding-top: 56px; padding-bottom: 56px; }
 .final h2 { font-size: clamp(2.3rem, 9.6vw, 4rem); font-weight: 600; letter-spacing: -0.035em; }
 .final .tagline { font-size: 1.24rem; color: var(--gold); }
 .final .ctas { max-width: 528px; margin: 28px auto 0; text-align: left; }
@@ -221,7 +221,7 @@ p { margin: 0; }
   .hero-media::after { background:
       linear-gradient(90deg, rgba(10, 12, 22, 0.6) 0%, rgba(10, 12, 22, 0.25) 38%, rgba(10, 12, 22, 0) 55%),
       linear-gradient(180deg, rgba(10, 12, 22, 0.3) 0%, rgba(10, 12, 22, 0) 14%, rgba(10, 12, 22, 0) 62%, rgba(10, 12, 22, 0.7) 100%); }
-  .hero-copy { margin-top: 0; max-width: none; padding: 0 var(--gutter) 72px max(var(--gutter), calc(50% - 640px)); }
+  .hero-copy { margin-top: 0; max-width: none; padding: 0 var(--gutter) 44px max(var(--gutter), calc(50% - 640px)); }
   .hero-copy > * { max-width: 560px; }
   /* owner 3 Dec 2026 (GPT-20261203-8615): the CTA group about 20% wider than the copy column, one line per subtitle */
   .hero .ctas, .hero-copy > .ctas { grid-template-columns: 1fr 1fr; max-width: 672px; }
@@ -230,9 +230,9 @@ p { margin: 0; }
   .hero h1 { font-size: clamp(4.6rem, 7.2vw, 7rem); }
   .hero .tagline { font-size: 1.45rem; }
   .hero .eyebrow { letter-spacing: 0.22em; }
-  .best, .meet { padding-top: 88px; padding-bottom: 88px; }
+  .best, .meet { padding-top: 60px; padding-bottom: 60px; }
   .cards { grid-template-columns: repeat(3, 1fr); gap: 36px 24px; }
-  .discover { padding-top: 76px; padding-bottom: 76px; }
+  .discover { padding-top: 56px; padding-bottom: 56px; }
   .map { grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .map-step { padding: 72px 22px 22px; }
   .map-n { left: 22px; top: 20px; }
