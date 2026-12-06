@@ -66,23 +66,47 @@ p { margin: 0; }
 .hero-media::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(15, 18, 32, 0) 34%, rgba(15, 18, 32, 0.55) 56%, rgba(15, 18, 32, 0.92) 76%, var(--night) 100%); }
 .hero-copy { position: relative; width: 100%; padding: 0 var(--gutter) max(22px, env(safe-area-inset-bottom)); }
+/* phones and tablets (owner, 3 Dec 2026): keep a band for her face and horns above the copy; on a short phone the
+   hero grows past one screen rather than putting the headline over her face */
+.hero-copy { margin-top: calc(var(--head) + min(64vw, 320px)); }
 .hero .eyebrow { color: var(--gold); letter-spacing: 0.14em; }
 .hero h1 { font-size: clamp(2.9rem, 14vw, 5.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 0.94; margin-top: 8px; margin-left: -0.04em; white-space: nowrap; }
 .tagline { font: 400 clamp(1rem, 4.4vw, 1.16rem)/1.4 var(--sans); letter-spacing: -0.01em; margin-top: 10px; color: var(--light); text-wrap: balance; }
 .fine { font-size: 0.8rem; line-height: 1.5; color: var(--light-soft); margin-top: 12px; }
 
 /* conversation buttons */
-.ctas { display: grid; gap: 10px; margin-top: 20px; }
-.cta { display: flex; flex-direction: column; justify-content: center; min-height: 58px; padding: 10px 18px; border-radius: 14px; text-decoration: none; transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
-.cta-label { font: 600 1.05rem/1.25 var(--sans); letter-spacing: -0.005em; }
-.cta-sub { font-size: 0.8rem; line-height: 1.35; opacity: 0.8; }
-.cta-primary { background: var(--gold); color: var(--ink); box-shadow: 0 10px 30px rgba(216, 183, 126, 0.18); }
+.ctas { display: grid; grid-auto-rows: 1fr; gap: 12px; margin-top: 20px; }
+/* owner 4 Dec 2026 (GPT-20261204-2138): larger button text, filling the space the boxes already have; the label
+   stays on one line from 320 px up (the font follows the screen), the line under it stays smaller */
+.cta { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 5px; min-height: 84px; padding: 16px 22px; border: 1px solid transparent; border-radius: 14px; text-align: left; text-decoration: none; transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+.cta-label { font: 600 clamp(1.35rem, 7.4vw, 1.75rem)/1.15 var(--sans); letter-spacing: -0.01em; white-space: nowrap; }
+.cta-sub { font-size: clamp(0.95rem, 4.6vw, 1.05rem); line-height: 1.35; opacity: 0.88; }
+.cta-primary { background: var(--gold); border-color: var(--gold); color: var(--ink); box-shadow: 0 10px 30px rgba(216, 183, 126, 0.18); }
 .cta-primary:hover { background: #e4c690; transform: translateY(-1px); }
-.cta-secondary { color: var(--light); border: 1px solid rgba(246, 240, 231, 0.6); background: rgba(15, 18, 32, 0.35); }
+.cta-secondary { color: var(--light); border-color: rgba(246, 240, 231, 0.6); background: rgba(15, 18, 32, 0.35); }
 .cta-secondary:hover { border-color: var(--light); background: rgba(15, 18, 32, 0.6); transform: translateY(-1px); }
+/* the private platform choice for Become My Friend, when more than Telegram is on (E48) */
+.friend-choice { margin-top: 14px; padding: 12px 14px 14px; border-radius: 14px; border: 1px solid rgba(216, 183, 126, 0.45); background: rgba(15, 18, 32, 0.45); }
+.friend-choice-label { font: 600 0.85rem/1.35 var(--sans); color: var(--gold); }
+/* one row of equal tiles, however many channels and however narrow the phone (owner, 4 Dec 2026, GPT-20261204-1439):
+   icon, name and status stacked in each tile */
+.friend-choice-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+.chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 76px; padding: 10px 2px; border-radius: 14px; border: 1px solid rgba(246, 240, 231, 0.6); color: var(--light); text-decoration: none; text-align: center; font: 600 clamp(0.72rem, 3.6vw, 0.92rem)/1.15 var(--sans); transition: border-color 0.15s ease, background-color 0.15s ease; }
+/* a name never breaks inside the word: the font shrinks with the screen instead (320 px still fits "Instagram") */
+.chip-name { max-width: 100%; white-space: nowrap; }
+.chip:hover { border-color: var(--gold); background: rgba(216, 183, 126, 0.12); }
+.chip .ic { flex: none; }
+/* preview only: a channel shown before it has a link (Messenger) */
+.chip-soon { cursor: default; opacity: 0.75; border-style: dashed; }
+.chip-soon:hover { border-color: rgba(246, 240, 231, 0.6); background: none; }
+.chip-soon small { font: 600 0.62rem/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); }
+.final .friend-choice { max-width: 440px; margin-left: auto; margin-right: auto; text-align: left; }
+@media (min-width: 700px) { .final .friend-choice { max-width: 768px; } .hero .friend-choice { max-width: 672px; } }
+/* owner preview builds only (never released) */
+.preview-banner { position: sticky; top: 0; z-index: 99; margin: 0; padding: 8px 14px; font: 600 0.8rem/1.4 var(--sans); background: #b3261e; color: #fff; text-align: center; }
 
 /* shared section frame */
-.best, .meet, .final { padding: 72px var(--gutter); }
+.best, .meet, .final { padding: 56px var(--gutter); }
 .section-head { max-width: 1120px; margin: 0 auto 28px; }
 .section-head .eyebrow, .meet .eyebrow { color: var(--gold-ink); }
 .best h2, .meet h2 { font-size: clamp(2.1rem, 8.6vw, 3.4rem); margin-top: 8px; }
@@ -91,6 +115,27 @@ p { margin: 0; }
 
 /* 02 best of */
 .best { background: var(--paper); }
+
+/* the discovery map (owner 3 Dec, GPT-20261204-2140; preview only): three doors, joined by a line, then Coming soon */
+.discover { padding: 52px var(--gutter) 56px; background: var(--night-2); color: var(--light); }
+.discover .section-head .eyebrow { color: var(--gold); }
+.discover h2 { font-size: clamp(2rem, 8.4vw, 3.2rem); margin-top: 8px; color: var(--light); }
+.discover-lead { margin: 14px 0 0; max-width: 620px; color: var(--light-soft); font-size: clamp(1rem, 4.2vw, 1.12rem); }
+.map { list-style: none; margin: 0 auto; padding: 0; max-width: 1120px; display: grid; gap: 14px; position: relative; }
+.map-step { position: relative; padding: 20px 20px 18px 74px; border: 1px solid rgba(216, 183, 126, 0.55); border-radius: 16px; background: rgba(216, 183, 126, 0.06); }
+.map-step h3 { margin: 0; font: 600 clamp(1.3rem, 5.6vw, 1.5rem)/1.15 var(--display); letter-spacing: -0.01em; color: var(--light); }
+.map-step p { margin: 6px 0 0; color: var(--light-soft); }
+.map-n { position: absolute; left: 18px; top: 18px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: var(--ink); font: 600 0.95rem/1 var(--display); }
+.map-step:not(:last-child)::after { content: ""; position: absolute; left: 37px; top: 60px; bottom: -16px; width: 2px; background: rgba(216, 183, 126, 0.55); }
+.map-access { display: inline-block; margin-top: 10px !important; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold) !important; font: 600 0.72rem/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.map-note { max-width: 1120px; margin: 18px auto 0; color: var(--light-soft); font-size: 0.92rem; }
+.soon-block { max-width: 1120px; margin: 40px auto 0; }
+.soon-block .eyebrow { color: var(--gold); }
+.soon-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.soon-list li { padding: 16px 18px; border: 1px dashed rgba(246, 240, 231, 0.45); border-radius: 14px; }
+.soon-list h3 { margin: 0; font: 600 1.12rem/1.2 var(--display); color: var(--light); }
+.soon-list p { margin: 4px 0 0; color: var(--light-soft); font-size: 0.95rem; }
+.soon-note { margin: 12px 0 0; color: var(--light-soft); font-size: 0.85rem; }
 .cards { list-style: none; margin: 0 auto; padding: 0; max-width: 1120px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 12px; }
 .card { display: block; text-decoration: none; color: var(--ink); }
 .card-media { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--paper-2); }
@@ -120,7 +165,7 @@ p { margin: 0; }
 .final { background: var(--night); color: var(--light); text-align: center; padding-top: 84px; padding-bottom: 84px; }
 .final h2 { font-size: clamp(2.3rem, 9.6vw, 4rem); font-weight: 600; letter-spacing: -0.035em; }
 .final .tagline { font-size: 1.24rem; color: var(--gold); }
-.final .ctas { max-width: 440px; margin: 28px auto 0; text-align: left; }
+.final .ctas { max-width: 528px; margin: 28px auto 0; text-align: left; }
 .final .fine { max-width: 520px; margin: 18px auto 0; }
 
 /* footer */
@@ -143,10 +188,13 @@ p { margin: 0; }
 
 @media (min-width: 600px) {
   :root { --gutter: 32px; }
-  .hero-copy { max-width: 560px; }
+  .hero-copy { max-width: 672px; }
   .follow-label { display: block; }
   .ctas { grid-template-columns: 1fr 1fr; }
-  .final .ctas { max-width: 640px; }
+  .soon-list { grid-template-columns: repeat(3, 1fr); }
+  .cta-label { font-size: clamp(1.35rem, 2.2vw + 0.6rem, 1.9rem); }
+  .cta-sub { font-size: clamp(0.92rem, 0.6vw + 0.7rem, 1rem); }
+  .final .ctas { max-width: 768px; }
 }
 
 @media (min-width: 900px) {
@@ -173,15 +221,22 @@ p { margin: 0; }
   .hero-media::after { background:
       linear-gradient(90deg, rgba(10, 12, 22, 0.6) 0%, rgba(10, 12, 22, 0.25) 38%, rgba(10, 12, 22, 0) 55%),
       linear-gradient(180deg, rgba(10, 12, 22, 0.3) 0%, rgba(10, 12, 22, 0) 14%, rgba(10, 12, 22, 0) 62%, rgba(10, 12, 22, 0.7) 100%); }
-  .hero-copy { max-width: none; padding: 0 var(--gutter) 72px max(var(--gutter), calc(50% - 640px)); }
+  .hero-copy { margin-top: 0; max-width: none; padding: 0 var(--gutter) 72px max(var(--gutter), calc(50% - 640px)); }
   .hero-copy > * { max-width: 560px; }
-  .hero .ctas { grid-template-columns: 1fr 1fr; max-width: 560px; }
+  /* owner 3 Dec 2026 (GPT-20261203-8615): the CTA group about 20% wider than the copy column, one line per subtitle */
+  .hero .ctas, .hero-copy > .ctas { grid-template-columns: 1fr 1fr; max-width: 672px; }
+  .ctas .cta-sub { white-space: nowrap; overflow-wrap: normal; }
   .hero h1, .hero .tagline { text-shadow: 0 2px 24px rgba(10, 12, 22, 0.45); }
   .hero h1 { font-size: clamp(4.6rem, 7.2vw, 7rem); }
   .hero .tagline { font-size: 1.45rem; }
   .hero .eyebrow { letter-spacing: 0.22em; }
-  .best, .meet { padding-top: 112px; padding-bottom: 112px; }
+  .best, .meet { padding-top: 88px; padding-bottom: 88px; }
   .cards { grid-template-columns: repeat(3, 1fr); gap: 36px 24px; }
+  .discover { padding-top: 76px; padding-bottom: 76px; }
+  .map { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .map-step { padding: 72px 22px 22px; }
+  .map-n { left: 22px; top: 20px; }
+  .map-step:not(:last-child)::after { left: 62px; right: -21px; top: 39px; bottom: auto; width: auto; height: 2px; }
   .meet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 64px;
     padding-left: max(var(--gutter), calc((100% - 1120px) / 2)); padding-right: max(var(--gutter), calc((100% - 1120px) / 2)); }
   .meet-figure { max-width: none; margin: 0; }
