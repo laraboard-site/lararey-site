@@ -20,7 +20,8 @@
     sample: "Sample conversation",
     sampleOf: "Sample conversation \u00b7 ",
     foot: "Only an example. Write below to start your own.",
-    footSample: "Only an example.",
+    /* while sending is disabled (chat backend off, owner 18 Dec 2026) the line never promises a working send */
+    footOffline: "Only an example.",
     hint: "Hover a chapter or a path to see a sample conversation.",
     hintTouch: "Tap a chapter or a path to see a sample conversation.",
     /* phones: the invitation inside the empty chat (owner 17 Dec); shown by CSS only while the window is empty */
@@ -41,8 +42,7 @@
 
   var sec = document.getElementById("discover");
   if (!sec || !sec.classList.contains("d2")) return;
-  /* the live chat, or (while it is off) the sample-only phone: same frame, no input */
-  var chat = document.getElementById("chat") || document.getElementById("samples");
+  var chat = document.getElementById("chat");
   var log = chat && chat.querySelector(".chat-log");
   var input = chat && chat.querySelector("#chat-input");
   var layer = chat && chat.querySelector(".chat-sample");
@@ -57,14 +57,13 @@
   /* "Tap" on touch screens and at the phone breakpoint (a narrow window is used like a phone) */
   if (hint) hint.textContent = window.matchMedia && (matchMedia("(hover: none)").matches || matchMedia("(max-width: 899px)").matches) ? WORDS.hintTouch : WORDS.hint;
   if (layer) {
-    /* with no chat on the page there is nothing to write below: the plain example label */
-    layer.querySelector(".chat-sample-foot").textContent = input ? WORDS.foot : WORDS.footSample;
+    layer.querySelector(".chat-sample-foot").textContent = chat.hasAttribute("data-offline") ? WORDS.footOffline : WORDS.foot;
   }
   /* Phones (owner 17 Dec): while the chat window is empty, a large invitation with a gold arrow at the input.
    * Decorative (aria-hidden): the input keeps its own label. Its visibility is CSS only (home2.css, max-width 899px):
    * hidden as soon as the log has a line (a new message or a restored conversation) or a sample plays inside. */
   var body = chat && chat.querySelector(".chat-body");
-  if (body && input && !body.querySelector(".chat-empty")) {
+  if (body && !body.querySelector(".chat-empty")) {
     var inv = document.createElement("div");
     inv.className = "chat-empty";
     inv.setAttribute("aria-hidden", "true");

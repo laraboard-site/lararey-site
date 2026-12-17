@@ -1,0 +1,32 @@
+/* Track A: the one Lara chat (assets/chat.js). A phone-shaped conversation beside Discover; full screen is the same
+   element with a class, so the conversation is never rebuilt. Shown only when the chat is on (a preview until go-live). */
+.lara-chat { scroll-margin-top: 120px; padding: 28px var(--gutter) 40px; background: var(--night-2); color: var(--light); }
+.chat-frame { max-width: 420px; margin: 0 auto; height: min(70vh, 640px); display: flex; flex-direction: column;
+  background: var(--night); border: 1px solid rgba(216, 183, 126, .35); border-radius: 28px; overflow: hidden; }
+.chat-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid rgba(246, 240, 231, .12); }
+.chat-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); flex: none; }
+.lara-chat.chat-away .chat-dot { background: var(--light-soft); opacity: .5; }
+.chat-name { font: 600 1.05rem/1 var(--display); color: var(--light); margin: 0; }
+.chat-status { flex: 1; font-size: .82rem; color: var(--light-soft); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-full-btn { flex: none; background: none; border: 1px solid rgba(246, 240, 231, .3); color: var(--light); border-radius: 999px;
+  padding: 6px 12px; font: 500 .8rem var(--sans); cursor: pointer; }
+.chat-log { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.chat-b { max-width: 82%; padding: 9px 13px; border-radius: 18px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-lara { align-self: flex-start; background: #262a3d; color: var(--light); border-bottom-left-radius: 6px; }
+.chat-me { align-self: flex-end; background: var(--gold); color: var(--ink); border-bottom-right-radius: 6px; }
+.chat-pending { opacity: .6; }
+.chat-failed { outline: 1px dashed #e08a7a; }
+.chat-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(246, 240, 231, .12); flex-wrap: wrap; }
+.chat-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.chat-form textarea { flex: 1; resize: none; min-height: 42px; max-height: 120px; border-radius: 21px; border: 1px solid rgba(246, 240, 231, .25);
+  background: #171a2b; color: var(--light); padding: 10px 14px; font: 1rem var(--sans); }
+.chat-send { flex: none; border: 0; border-radius: 21px; padding: 0 18px; background: var(--gold); color: var(--ink); font: 600 .95rem var(--sans); cursor: pointer; }
+.chat-check { flex-basis: 100%; height: 0; margin: 0; padding: 0; border: 0; overflow: hidden; }
+.chat-check.is-open { height: auto; overflow: visible; margin-top: 8px; }
+.lara-chat.chat-full { position: fixed; inset: 0; z-index: 1000; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.lara-chat.chat-full .chat-frame { max-width: none; height: 100%; border-radius: 0; border: 0; }
+.chat-full-page { overflow: hidden; }
+
+/* the backend is off: the input and Send stay, visibly disabled (owner 18 Dec 2026) */
+.chat-offline #chat-input:disabled { opacity: .6; cursor: not-allowed; }
+.chat-offline .chat-send:disabled { opacity: .45; cursor: not-allowed; }

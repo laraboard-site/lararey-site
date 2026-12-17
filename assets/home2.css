@@ -202,11 +202,3 @@ body:has(.top-bare) .hero-media { top: 0; }
   .chat-empty-arrow { animation: chat-empty-nudge 2.4s ease-in-out infinite; }
   @keyframes chat-empty-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 }
-
-/* While the live chat is off (owner 17 Dec): the samples' phone alone. The frame's base styles normally come with
-   chat.css, which ships only with the chat; phones play the samples beside the tapped path, so the empty frame is not shown. */
-.chat-samples-only .chat-frame { margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; }
-.chat-samples-only .chat-head { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(246, 240, 231, 0.12); }
-.chat-samples-only .chat-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); flex: none; }
-.chat-samples-only .chat-name { font: 600 1.05rem/1 var(--display); color: var(--light); margin: 0; }
-@media (max-width: 899px) { .chat-samples-only { display: none; } }
