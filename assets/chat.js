@@ -12,8 +12,9 @@
   /* Wording waits for the owner / ChatGPT (PLAN.md §6, item 9): plain placeholders, no claims. */
   var WORDS = {
     label: "Your message to me",
-    placeholder: "Write to me\u2026",
-    placeholderPhone: "Your message\u2026", /* phones (owner 17 Dec): the empty window already says "Write to me." */
+    /* the empty window already says "Write to me." (phones 17 Dec; desktop too, owner 18 Dec 2026) */
+    placeholder: "Your message\u2026",
+    placeholderPhone: "Your message\u2026",
     send: "Send",
     full: "Full screen",
     back: "Back to the page",

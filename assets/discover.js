@@ -1,8 +1,8 @@
 /* Homepage v2, section 2 (owner 15 Dec 2026; G:/lb-build/track-a/PLAN.md §8): the Discover map's animated SAMPLE
  * conversations. They are examples, never history: they play in their own labelled element and never write the
- * real chat log (assets/chat.js owns that). While the visitor has no conversation, the sample plays inside the phone
- * over the empty chat. Once a conversation exists, or the visitor is writing, or full screen is on, samples play in
- * a card under the map instead. Hovering or tapping a chapter can therefore never overwrite a real conversation.
+ * real chat log (assets/chat.js owns that). A sample NEVER plays inside the chat phone, on desktop or on phones
+ * (owner 18 Dec 2026): it plays in the card under the chapter/path map, and the empty phone keeps the invitation
+ * 'Write to me. I want to hear from you.' with its gold arrow. Hovering or tapping can never touch a real conversation.
  * No globals: one IIFE (ui scripts share one scope). Wording from transcript 13 (9 Dec 2026); the three paths carry the reviewed Chapter III
  * dialogues (G:/lb-build/track-a/chapter3/DIALOGUES.md, owner authorization 16 Dec). */
 (function () {
@@ -19,20 +19,17 @@
   var WORDS = {
     sample: "Sample conversation",
     sampleOf: "Sample conversation \u00b7 ",
-    foot: "Only an example. Write below to start your own.",
-    /* while sending is disabled (chat backend off, owner 18 Dec 2026) the line never promises a working send */
-    footOffline: "Only an example.",
     hint: "Hover a chapter or a path to see a sample conversation.",
     hintTouch: "Tap a chapter or a path to see a sample conversation.",
-    /* phones: the invitation inside the empty chat (owner 17 Dec); shown by CSS only while the window is empty */
+    /* the invitation inside the empty chat (phones 17 Dec, desktop too 18 Dec); CSS shows it only while the log is empty */
     emptyH: "Write to me.",
     emptyP: "I want to hear from you."
   };
 
-  /** Where a sample may play: inside the phone only while there is no real conversation to cover. */
-  function where(o) {
-    if (!o.hasChat || o.narrow) return "card"; /* a phone: the chat is a screen away, so the sample plays beside the tap */
-    return o.logCount === 0 && !o.writing && !o.full ? "phone" : "card";
+  /** Where a sample may play: always the card under the map, never the chat phone, whatever its state
+   * (owner 18 Dec 2026: samples are never a substitute for the real chat, on desktop or on phones). */
+  function where() {
+    return "card";
   }
 
   if (typeof module === "object" && module.exports) {
@@ -43,25 +40,19 @@
   var sec = document.getElementById("discover");
   if (!sec || !sec.classList.contains("d2")) return;
   var chat = document.getElementById("chat");
-  var log = chat && chat.querySelector(".chat-log");
   var input = chat && chat.querySelector("#chat-input");
-  var layer = chat && chat.querySelector(".chat-sample");
   var card = sec.querySelector(".d2-card");
   var hint = sec.querySelector(".d2-hint");
   var q = new URLSearchParams(location.search);
   var instant = q.get("instant") === "1" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var focused = false;
   var cur = null;
   var timers = [];
 
   /* "Tap" on touch screens and at the phone breakpoint (a narrow window is used like a phone) */
   if (hint) hint.textContent = window.matchMedia && (matchMedia("(hover: none)").matches || matchMedia("(max-width: 899px)").matches) ? WORDS.hintTouch : WORDS.hint;
-  if (layer) {
-    layer.querySelector(".chat-sample-foot").textContent = chat.hasAttribute("data-offline") ? WORDS.footOffline : WORDS.foot;
-  }
-  /* Phones (owner 17 Dec): while the chat window is empty, a large invitation with a gold arrow at the input.
-   * Decorative (aria-hidden): the input keeps its own label. Its visibility is CSS only (home2.css, max-width 899px):
-   * hidden as soon as the log has a line (a new message or a restored conversation) or a sample plays inside. */
+  /* Desktop and phones (owner 17-18 Dec): while the chat window is empty, a large invitation with a gold arrow at the
+   * input. Decorative (aria-hidden): the input keeps its own label. Its visibility is CSS only (home2.css): hidden as
+   * soon as the log has a line (a new message or a restored conversation). */
   var body = chat && chat.querySelector(".chat-body");
   if (body && !body.querySelector(".chat-empty")) {
     var inv = document.createElement("div");
@@ -90,21 +81,7 @@
   }
 
   function state() {
-    return {
-      hasChat: !!(chat && log && layer),
-      logCount: log ? log.children.length : 0,
-      writing: focused || !!(input && input.value.trim()),
-      full: !!(chat && chat.classList.contains("chat-full")),
-      narrow: !!(window.matchMedia && matchMedia("(max-width: 899px)").matches)
-    };
-  }
-
-  function sync() {
-    var t = where(state());
-    if (layer) layer.hidden = t !== "phone";
-    if (chat) chat.classList.toggle("chat-sampling", t === "phone");
-    if (t === "phone") card.hidden = true;
-    return t;
+    return { narrow: !!(window.matchMedia && matchMedia("(max-width: 899px)").matches) };
   }
 
   function stop() {
@@ -120,22 +97,13 @@
       e.classList.toggle("on", e.getAttribute("data-k") === k);
     });
     var s = SAMPLES[k];
-    var t = sync();
-    var box, head;
-    if (t === "phone") {
-      box = layer.querySelector(".chat-sample-msgs");
-      head = layer.querySelector(".chat-sample-h");
-      head.textContent = WORDS.sampleOf + s.l;
-    } else {
-      box = card.querySelector(".d2-card-msgs");
-      head = card.querySelector(".d2-card-h");
-      head.textContent = WORDS.sampleOf + s.l;
-      /* on a phone the card sits right under the list that was tapped (chapters or paths) */
-      var list = sec.querySelector('[data-k="' + k + '"]').closest("ol");
-      if (state().narrow && list && list.nextElementSibling !== card) list.parentNode.insertBefore(card, list.nextSibling);
-      else if (!state().narrow && card.previousElementSibling !== sec.querySelector(".d2-paths")) sec.querySelector(".d2-paths").after(card);
-      card.hidden = false;
-    }
+    var box = card.querySelector(".d2-card-msgs");
+    card.querySelector(".d2-card-h").textContent = WORDS.sampleOf + s.l;
+    /* on a phone the card sits right under the list that was tapped (chapters or paths); on desktop under the paths */
+    var list = sec.querySelector('[data-k="' + k + '"]').closest("ol");
+    if (state().narrow && list && list.nextElementSibling !== card) list.parentNode.insertBefore(card, list.nextSibling);
+    else if (!state().narrow && card.previousElementSibling !== sec.querySelector(".d2-paths")) sec.querySelector(".d2-paths").after(card);
+    card.hidden = false;
     box.textContent = "";
     function add(who, text) {
       var li = document.createElement("li");
@@ -177,19 +145,10 @@
     e.addEventListener("click", function () { play(k, true); });
   });
 
-  /* The visitor's own conversation always wins: writing, a message in the log or full screen moves samples out. */
-  if (input) {
-    input.addEventListener("focus", function () { focused = true; sync(); });
-    input.addEventListener("blur", function () { focused = false; sync(); });
-    input.addEventListener("input", sync);
-  }
-  if (log && window.MutationObserver) new MutationObserver(sync).observe(log, { childList: true });
-  if (chat && window.MutationObserver) new MutationObserver(sync).observe(chat, { attributes: true, attributeFilter: ["class"] });
-
   var cta = sec.querySelector(".d2-cta");
   if (cta && input) cta.addEventListener("click", function () { setTimeout(function () { input.focus(); }, 300); });
 
   /* chat.js runs first (both deferred, chat.js earlier in the head), so a restored conversation is already in the log. */
-  if (state().narrow && !q.get("state")) sync(); /* a phone starts with the plain chat; a tap shows a sample */
-  else play(q.get("state") || "c1", true);
+  /* a phone starts with no sample (a tap shows one beside it); desktop shows Chapter I in the card under the paths */
+  if (!state().narrow || q.get("state")) play(q.get("state") || "c1", true);
 })();

@@ -49,9 +49,9 @@
   .entries { margin-top: 16px; gap: 12px; }
 }
 
-/* owner 17 Dec: the public chat is the larger card on the left, the private one the smaller card to its right
-   (phones: public first, then private, the DOM order); the home page has no navigation bar, only her accounts in
-   the hero's upper-right corner */
+/* owner 18 Dec (replaces 17 Dec): Become My Friend is the wider card on the left, Public Free Chat the narrower card on
+   the right (phones: private first, then public, the DOM order); equal height (grid stretch); both headings the same
+   size and weight; the home page has no navigation bar, only her accounts in the hero's upper-right corner */
 .top-bare { justify-content: flex-end; }
 /* the photo starts at the very top, so her accounts sit on the image itself and not on a strip above it */
 body:has(.top-bare) .hero-media { top: 0; }
@@ -59,11 +59,9 @@ body:has(.top-bare) .hero-media { top: 0; }
   body:has(.top-bare) .hero-media picture { top: 0; }
 }
 @media (min-width: 700px) {
-  .entry-public { padding: 20px 24px 22px; justify-content: center; }
-  .entry-public .cta-label { font-size: clamp(1.6rem, 2.6vw, 2rem); }
-  .entry-public .cta-sub { font-size: 1.1rem; }
-  .entry-private { padding: 12px 14px 14px; }
-  .entry-private > .cta-label { font-size: 1.25rem; }
+  .entry-public, .entry-private { padding: 12px 14px 14px; }
+  .entry-public .cta-label, .entry-private > .cta-label { font-size: 1.25rem; font-weight: 600; }
+  .entry-public .cta-sub { font-size: 1rem; }
   .entry-private .chip { min-height: 60px; }
 }
 
@@ -103,7 +101,7 @@ body:has(.top-bare) .hero-media { top: 0; }
 .d2-ph img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; filter: saturate(0.85) brightness(0.8); }
 .d2-ph-tag { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 3px 6px; border-radius: 6px; background: rgba(13, 11, 10, 0.78); color: #f0c9a8;
   font: 600 0.62rem/1.25 var(--sans); letter-spacing: 0.04em; text-transform: uppercase; text-align: center; }
-.d2-pb { display: block; padding: 10px 12px 12px; }
+.d2-pb { display: block; padding: 10px 12px 10px; }
 .d2-path .d2-t { font-size: 1.1rem; }
 .d2-path .d2-d { font-size: 0.88rem; }
 
@@ -139,19 +137,7 @@ body:has(.top-bare) .hero-media { top: 0; }
 .chat-phone .chat-head { border-radius: 32px 32px 0 0; padding: 16px 18px 12px; }
 .chat-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .chat-body .chat-log { flex: 1; min-height: 0; }
-.chat-sample { position: absolute; inset: 8px; display: flex; flex-direction: column; padding: 10px 10px 8px; border: 1px dashed rgba(216, 183, 126, 0.7); border-radius: 18px;
-  background: rgba(10, 12, 22, 0.92); pointer-events: none; }
-.chat-sample[hidden] { display: none; }
-.chat-sample-h { margin: 0 0 8px; align-self: center; padding: 3px 10px; border-radius: 999px; background: rgba(216, 183, 126, 0.16); color: var(--gold);
-  font: 600 0.66rem/1.3 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
-.chat-sample-msgs { list-style: none; margin: 0; padding: 0; flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
-.chat-sample-foot { margin: 6px 0 0; text-align: center; font-size: 0.76rem; color: var(--light-soft); }
-/* In the phone all 8 bubbles of a path fit when the sample ends, so none scrolls away under the label
-   (16 Dec QA: Your Lead needed 458 px of 367; compact bubbles need 351). The card under the map keeps .s-b as is. */
-.chat-sample .chat-sample-h { margin-bottom: 6px; }
-.chat-sample .chat-sample-msgs { gap: 6px; }
-.chat-sample .s-b { max-width: 88%; padding: 6px 11px; font-size: 0.86rem; line-height: 1.3; border-radius: 14px; }
-.lara-chat.chat-full .chat-sample { display: none; }
+/* No sample layer in the phone (owner 18 Dec 2026): samples play only in the card under the map (.d2-card). */
 .lara-chat.chat-phone.chat-full .chat-frame { padding: 0; box-shadow: none; max-width: none; height: 100%; border-radius: 0; border: 0; }
 .lara-chat.chat-phone.chat-full .chat-head { border-radius: 0; }
 
@@ -168,7 +154,7 @@ body:has(.top-bare) .hero-media { top: 0; }
 
 @media (max-width: 899px) {
   .d2-paths { gap: 8px; }
-  .d2-pb { padding: 8px 9px 10px; }
+  .d2-pb { padding: 8px 9px 8px; }
   .d2-path .d2-t { font-size: 0.98rem; }
   .d2-path .d2-d { font-size: 0.8rem; }
   .d2-ph-tag { font-size: 0.55rem; }
@@ -184,20 +170,18 @@ body:has(.top-bare) .hero-media { top: 0; }
   .d2-node, .d2-path { transition: none; }
 }
 
-/* Phones only (owner 17 Dec): the invitation inside the EMPTY chat window, a gold arrow pointing at the input.
-   Gone as soon as the log has a line (sent, answered or restored) or a sample plays inside the window. Desktop unchanged. */
+/* Desktop and phones (owner 17 Dec phones, 18 Dec desktop too): the invitation inside the EMPTY chat window, a gold
+   arrow pointing at the input. Gone as soon as the log has a line (sent, answered or restored); never a sample there. */
 .chat-empty { display: none; }
-@media (max-width: 899px) {
-  .chat-phone .chat-body:not(:has(.chat-log > li)):not(:has(.chat-sample:not([hidden]))) .chat-empty {
-    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-    padding: 0 24px 6px; text-align: center; pointer-events: none;
-  }
-  .chat-empty-h { margin: 0; font: 500 clamp(2.1rem, 10vw, 2.6rem)/1.02 var(--display); letter-spacing: -0.025em; color: var(--light); }
-  .chat-empty-p { margin: 10px 0 0; font-size: 1.1rem; line-height: 1.35; color: var(--light-soft); }
-  /* centred over the input, not the whole form: the Send button (~84 px + gap) sits on its right */
-  .chat-empty-arrow { margin-top: 18px; margin-right: 92px; fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
-    filter: drop-shadow(0 0 6px rgba(216, 183, 126, 0.35)); }
+.chat-phone .chat-body:not(:has(.chat-log > li)) .chat-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 0 24px 6px; text-align: center; pointer-events: none;
 }
+.chat-empty-h { margin: 0; font: 500 clamp(2.1rem, 10vw, 2.6rem)/1.02 var(--display); letter-spacing: -0.025em; color: var(--light); }
+.chat-empty-p { margin: 10px 0 0; font-size: 1.1rem; line-height: 1.35; color: var(--light-soft); }
+/* centred over the input, not the whole form: the Send button (~84 px + gap) sits on its right */
+.chat-empty-arrow { margin-top: 18px; margin-right: 92px; fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(216, 183, 126, 0.35)); }
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
   .chat-empty-arrow { animation: chat-empty-nudge 2.4s ease-in-out infinite; }
   @keyframes chat-empty-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
