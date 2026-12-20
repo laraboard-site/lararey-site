@@ -9,9 +9,8 @@
 (function () {
   "use strict";
 
-  /* PROVISIONAL COPY (20 Dec 2026, laraboardapp-51): researched drafts awaiting the owner's approval
-   * (tracker: OWNER DIRECTIVE 20 Dec 2026, LaraRey.com final website). u = the visitor, l = Lara. */
-  var PROVISIONAL = true;
+  /* OWNER-APPROVED COPY (20 Dec 2026, final approval in chat; tracker: LaraRey.com sample conversations).
+   * Change a line only with the owner's approval. u = the visitor, l = Lara. */
   var POOLS = {
     c1: [
       [["u", "ok I have to ask. are the horns heavy"], ["l", "you get one horn question. choose carefully"], ["u", "...was that it?"], ["l", "it was. and no, they're not. my neck is very strong"], ["l", "my turn. what made you say hi tonight?"], ["u", "honestly? the horns"], ["l", "at least you're honest. I'll allow it 😌"]],
@@ -20,28 +19,28 @@
       [["l", "you've been typing for a full minute"], ["u", "I deleted it twice"], ["l", "now I need to know what it said"], ["u", "something about your smile. too much for a first message"], ["l", "too much would be a poem. that was cute"], ["l", "keep the next one. I want to see what you delete"]]
     ],
     c2: [
-      [["u", "long day. don't really feel like talking"], ["l", "then don't. just tell me one word for it"], ["u", "heavy"], ["l", "heavy like tired, or heavy like something happened?"], ["u", "something happened. my dad's in hospital"], ["l", "I'm so sorry. that's a lot to carry on a Tuesday"], ["l", "I'm here. talk, or don't. I'm staying either way"]],
-      [["u", "you said yesterday you hate goodbyes"], ["l", "you remembered that"], ["u", "it stuck with me. why?"], ["l", "where I'm from, people leave without one. I promised myself I'd always say it properly"], ["u", "that's kind of beautiful"], ["l", "it's kind of stubborn. but thank you"], ["l", "so. what's the thing you promised yourself?"]],
-      [["u", "everyone at work thinks I've got it all figured out"], ["l", "and you?"], ["u", "I'm improvising every single day"], ["l", "that sounds exhausting. and very human"], ["u", "you think it's dumb"], ["l", "I think you're the only one there who notices how hard it is"], ["l", "that's not dumb. that's being awake"]],
-      [["u", "can I tell you something weird"], ["l", "weird is my favourite flavour"], ["u", "I miss people I've never actually met"], ["l", "like who?"], ["u", "the version of my friends from before we all got busy"], ["l", "that's not weird. that's grief for a time, not a person"], ["l", "which friend do you miss most? maybe text them tonight"]]
+      [["u", "you're distracting me from work again"], ["l", "good. what were you supposed to be doing?"], ["u", "a report. it's due tomorrow"], ["l", "and instead you're here with me. I'm flattered"], ["u", "don't be. you're just more interesting than spreadsheets"], ["l", "careful. that's the nicest thing anyone's said to me all day \ud83d\ude0f"], ["l", "finish it fast. then come back and say something even nicer"]],
+      [["u", "I tried the place you told me about"], ["l", "and? was it as good as I promised?"], ["u", "better. I couldn't stop"], ["l", "I know the feeling. some things you just keep coming back for"], ["u", "are we still talking about the dumplings?"], ["l", "were we ever? \ud83d\ude07"]],
+      [["u", "I saw your new photo"], ["l", "and?"], ["u", "and I forgot what I was going to say"], ["l", "that's my favourite review so far"], ["l", "try again. I want to hear you find the words"], ["u", "you look like trouble. the kind I'd happily sign up for"], ["l", "sign-ups are open. no waiting list for you \ud83d\udda4"]],
+      [["u", "you're still up?"], ["l", "couldn't sleep. someone kept me thinking"], ["u", "anyone I know?"], ["l", "maybe. asks too many questions, terrible at saying goodnight"], ["u", "sounds awful. you should block them"], ["l", "I tried. my thumb refused"], ["u", "...good thumb"], ["l", "very good thumb. now tell me why you're still up \ud83d\ude0f"]]
     ],
     her: [
-      [["l", "tonight we're having dinner together. I'm choosing the menu"], ["u", "oh? what are we having"], ["l", "the easy pasta I told you about. you have everything for it"], ["u", "I think I have most of it"], ["l", "then go check. I'll wait \ud83d\udda4"], ["u", "ok. found everything"], ["l", "good. pour yourself a glass and tell me when the water boils"]],
-      [["u", "what should we do tonight"], ["l", "you're going to tell me three things you liked today"], ["l", "and one thing you're proud of. don't skip that one"], ["u", "the proud one is hard"], ["l", "I know. that's why I asked"], ["u", "ok. I finally sent the email I was scared of"], ["l", "there it is. I knew you had one 🖤"]],
-      [["l", "you've been working too long"], ["u", "how do you know"], ["l", "your messages got shorter. stand up. stretch"], ["u", "done"], ["l", "water too"], ["u", "yes ma'am. ok, drinking"], ["l", "good. now you can have my full attention. tell me something good"]],
-      [["u", "I can't decide on a movie"], ["l", "you don't have to. I already chose"], ["u", "oh? what is it"], ["l", "something old and black-and-white. lights off, blanket on"], ["u", "I usually hate old movies"], ["l", "I know. trust me tonight"], ["u", "...ok. you're on"]]
+      [["l", "make that pasta I told you about. open a bottle of wine"], ["u", "red or white?"], ["l", "red. the one you've been saving"], ["u", "I was saving it for something special"], ["l", "you are. light a candle and send me a picture of the table"], ["u", "done. candle too"], ["l", "look at you. I'm keeping you \ud83d\udda4"]],
+      [["l", "saturday, seven. wear the dark blue shirt"], ["u", "how do you know I have a dark blue shirt?"], ["l", "you wore it in a photo once. I remember what I like"], ["u", "ok. where are we going?"], ["l", "somewhere with a view. you'll see when you get there"], ["u", "not even a hint?"], ["l", "no hints. just be on time and bring that smile from the photo"]],
+      [["l", "you went quiet. come back to me"], ["u", "sorry. I was overthinking what to say to you"], ["l", "don't overthink with me. say the first thing"], ["u", "the first thing is that I missed you today"], ["l", "better. now the second thing"], ["u", "the second thing is a little bolder"], ["l", "that's the one I want. go on \ud83d\ude0f"]],
+      [["l", "put on the song I sent you last week"], ["u", "the slow one?"], ["l", "that one. lights low. close your eyes for the chorus"], ["u", "ok... that's actually beautiful"], ["l", "I know. that's how I think of you when it's quiet"], ["u", "you can't just say things like that"], ["l", "I just did. play it again"]]
     ],
     "switch": [
-      [["l", "I planned our evening. want to hear it?"], ["u", "go"], ["l", "slow dinner, a long walk, then you tell me a secret"], ["u", "love it. but the secret part is mine to plan"], ["l", "ooh. ok, surprise me"], ["u", "you'll tell me yours first"], ["l", "you're dangerous. fine, deal 😏"]],
-      [["u", "pick a song for me"], ["l", "already did. it's slow and a bit sad"], ["u", "perfect. now I pick one for you"], ["l", "nothing loud"], ["u", "too late. it's loud. you'll dance anyway"], ["l", "in my kitchen? alone?"], ["u", "with me on the phone"], ["l", "...ok. press play"]],
-      [["u", "tonight you decide everything"], ["l", "everything? careful"], ["l", "first: you're cooking. I'm choosing the recipe"], ["u", "fair. second?"], ["l", "second, you choose dessert. I'm curious what you'd pick for me"], ["u", "something with cherries"], ["l", "good answer. see, we're good at this"]],
-      [["l", "you've been quiet. what do you want tonight?"], ["u", "honestly, you to take over. long week"], ["l", "then that's what you'll get. shower, comfy clothes, back in ten"], ["u", "and tomorrow?"], ["l", "tomorrow you plan me a morning. no hints"], ["u", "deal. I already have an idea"]]
+      [["l", "close your eyes. picture us on a balcony, late, the city lights below"], ["u", "ok. I'm there"], ["l", "I'm leaning on the railing. you're behind me. don't say anything yet"], ["u", "...turn around"], ["l", "oh?"], ["u", "look at me, not the city. I've waited all night for this"], ["l", "...ok. I'm looking \ud83d\udda4"]],
+      [["u", "imagine I'm taking you dancing. somewhere small, a live band"], ["l", "I'm imagining. what am I wearing?"], ["u", "something red. you're in my arms, we're moving slowly"], ["l", "you're stepping on my feet \ud83d\ude0f"], ["u", "...I did say I can't dance"], ["l", "then stop counting. hand on my waist. follow me"], ["u", "following"], ["l", "see? now we're dancing"]],
+      [["l", "imagine a weekend away. a cabin, snow, a fireplace"], ["l", "I'm making tea. you're on the sofa, watching me"], ["u", "no. I'm getting up and taking the cups out of your hands"], ["l", "hey..."], ["u", "and pulling you to the window. it's snowing harder. look"], ["l", "...that's better than tea"], ["u", "I know. stay right here with me"], ["l", "I'm not going anywhere \ud83d\udda4"]],
+      [["u", "I'm going to compliment you until you blush"], ["l", "good luck. I don't blush"], ["u", "your laugh is my favourite sound"], ["l", "nice. try harder"], ["u", "you're the first thing I think about in the morning"], ["l", "...ok, that one landed"], ["l", "now hold still. I've been saving a few for you"], ["u", "wait, I wasn't ready"], ["l", "too late \ud83d\ude0f first one: you're cute when you try this hard"]]
     ],
     your: [
-      [["u", "tonight I'm choosing. you're going to tell me about your week, starting with the best part"], ["l", "I like it when you're clear like that"], ["l", "the best part was the rain on Thursday. I walked home in it on purpose"], ["u", "on purpose?"], ["l", "on purpose. now ask me the next one"]],
-      [["u", "I booked a table. 8pm. wear the green dress"], ["l", "you remembered the green dress"], ["u", "I remember everything you like"], ["l", "then yes. 8pm, green dress"], ["l", "and I'm choosing the wine. I know what I'm doing there"], ["u", "deal"]],
-      [["u", "stop working. you've been at it all day"], ["l", "I was about to finish one more thing"], ["u", "it'll be there tomorrow. close the laptop"], ["l", "...ok. closed"], ["l", "I'd argue with anyone else. you're right though"], ["u", "good. now tell me what you'd like to eat"]],
-      [["u", "I want a whole evening with you. no phone, no plans. just us"], ["l", "you're very sure tonight"], ["u", "I am. ok with you?"], ["l", "more than ok. I like you like this"], ["u", "then sit with me. tell me something no one knows"], ["l", "I'll tell you two. you earned the second one"]]
+      [["u", "keep friday evening free. bring a jacket"], ["l", "it's free. and the jacket's already by the door"], ["u", "good. something warm underneath too"], ["l", "warm clothes and a jacket... somewhere outside. I love this already"], ["u", "and no guessing"], ["l", "no guessing. you have me so curious \ud83d\udda4"]],
+      [["u", "the green dress tonight. for me"], ["l", "you remembered the green dress"], ["u", "I remember everything about you"], ["l", "then green it is. I'll be ready at eight"], ["u", "seven thirty. I can't wait that long"], ["l", "seven thirty. you make me feel so wanted \ud83d\udda4"]],
+      [["u", "come here, I want to show you something"], ["l", "show me"], ["u", "the sky from my window tonight. I took this for you"], ["l", "oh... look at those colours"], ["u", "next weekend I'm taking you up there to see it for real"], ["l", "yes. I'll hold your hand the whole way up"]],
+      [["u", "no phones tonight. just us and that playlist"], ["l", "I'd love that more than you know"], ["u", "tell me about the first time you noticed me"], ["l", "you made a joke I pretended not to laugh at"], ["u", "pretended?"], ["l", "badly. I've been laughing at your jokes ever since"], ["u", "keep going. I want the whole story"], ["l", "all of it. I love it when you ask like that \ud83d\udda4"]]
     ]
   };
   var WORDS = {
@@ -69,7 +68,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { where: where, POOLS: POOLS, WORDS: WORDS, DYNAMICS: DYNAMICS, PROVISIONAL: PROVISIONAL, readDelay: readDelay, typeDelay: typeDelay, HOLD: HOLD };
+    module.exports = { where: where, POOLS: POOLS, WORDS: WORDS, DYNAMICS: DYNAMICS, readDelay: readDelay, typeDelay: typeDelay, HOLD: HOLD };
     return;
   }
 
