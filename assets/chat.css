@@ -4,8 +4,9 @@
 .chat-frame { max-width: 420px; margin: 0 auto; height: min(70vh, 640px); display: flex; flex-direction: column;
   background: var(--night); border: 1px solid rgba(216, 183, 126, .35); border-radius: 28px; overflow: hidden; }
 .chat-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid rgba(246, 240, 231, .12); }
-.chat-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); flex: none; }
-.lara-chat.chat-away .chat-dot { background: var(--light-soft); opacity: .5; }
+.chat-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--light-soft); opacity: .5; flex: none; transition: background-color .3s, opacity .3s; }
+/* lit only while Lara can really answer (chat.js showOnline); otherwise dim */
+.lara-chat.chat-here .chat-dot { background: var(--gold); opacity: 1; }
 .chat-name { font: 600 1.05rem/1 var(--display); color: var(--light); margin: 0; }
 .chat-status { flex: 1; font-size: .82rem; color: var(--light-soft); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-full-btn { flex: none; background: none; border: 1px solid rgba(246, 240, 231, .3); color: var(--light); border-radius: 999px;

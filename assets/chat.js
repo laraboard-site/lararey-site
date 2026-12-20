@@ -114,6 +114,7 @@
   var lastActive = Date.now();
   var timer = null;
   var online = null;
+  var problem = false; /* "Not sent" stays beside her name until the next message or answer */
   var counted = {};
 
   function store(op, v) {
@@ -146,12 +147,38 @@
   function setStatus(text, cls) {
     status.textContent = text;
     root.classList.toggle("chat-away", cls === "away");
+    problem = cls === "error";
+  }
+  /* Both dots (this one and the one beside the invitation) show whether Lara can answer NOW, as the relay knows it
+   * from Lara Brain: lit = yes, dim = no or not known (owner, 20 Dec 2026). */
+  var live = document.querySelector(".d2-live");
+  function lights(v) {
+    online = v;
+    root.classList.toggle("chat-here", v === true);
+    if (live) live.classList.toggle("is-on", v === true);
   }
   function showOnline(v, typing) {
-    online = v;
+    lights(v);
     if (v === null) return setStatus("", "");
-    if (typing) setStatus(WORDS.typing, "typing");
-    else setStatus(v ? WORDS.here : WORDS.away, v ? "here" : "away");
+    if (typing && v) setStatus(WORDS.typing, "typing");
+    else if (v) setStatus(session ? WORDS.here : "", "here"); /* nothing beside her name before a conversation, as approved */
+    else setStatus(WORDS.away, "away");
+  }
+
+  /* Before anyone writes (and once the conversation's own polling has stopped) the page asks the relay, only while the
+   * chat or its invitation is in view. The request carries no message and no id. */
+  var STATUS_MS = 30000;
+  var inView = false;
+  var asking = false;
+  var askedAt = 0;
+  function ask() {
+    if (asking || timer || !inView || document.hidden || Date.now() - askedAt < 2000) return;
+    asking = true;
+    askedAt = Date.now();
+    var seen = function (v) { if (!timer) (problem ? lights : showOnline)(v); };
+    api("/v1/status", { cache: "no-store" }).then(function (b) { seen(b.ok ? !!b.brainOnline : null); })
+      .catch(function () { seen(null); })
+      .then(function () { asking = false; });
   }
 
   function api(path, opts) {
@@ -241,16 +268,18 @@
     if (!session) return;
     api("/v1/poll?sid=" + encodeURIComponent(session.sid) + "&after=" + session.after, { headers: { "X-Chat-Token": session.token } }).then(function (b) {
       if (b._status === 401) { session = null; store("remove"); render(); return; }
-      if (!b.ok) return;
+      if (!b.ok) { if (b._status !== 429) showOnline(null); return; }
       var added = merge(session, b.bubbles);
       added.forEach(function (x) { bubble("lara", String(x.text)); });
       if (added.length) { session.lastAt = Date.now(); save(); }
       showOnline(!!b.brainOnline, !!b.typing);
-    }).catch(function () { /* the next poll tries again */ }).then(function () { schedule(); });
+    }).catch(function () { showOnline(null); /* not reachable: not known; the next poll tries again */ }).then(function () { schedule(); });
   }
 
   function schedule(ms) {
     if (timer) clearTimeout(timer);
+    timer = null;
+    if (!session) return; /* nothing to poll: the status request keeps the dots true */
     var d = ms === 0 ? 0 : nextDelay({ hasSession: !!session, idleMs: Date.now() - lastActive, hidden: document.hidden });
     if (d === null || d === undefined) return;
     timer = setTimeout(poll, d);
@@ -280,8 +309,23 @@
   input.addEventListener("focus", function () { lastActive = Date.now(); count("chat-open"); if (session && !timer) schedule(0); });
   fullBtn.addEventListener("click", function () { setFull(!root.classList.contains("chat-full")); });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && root.classList.contains("chat-full")) setFull(false); });
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) { lastActive = Date.now(); schedule(0); } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { lastActive = Date.now(); schedule(0); ask(); } });
 
   render();
   if (session) { showOnline(online); schedule(0); }
+  if ("IntersectionObserver" in window) {
+    var views = [];
+    var eye = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        views = views.filter(function (t) { return t !== e.target; });
+        if (e.isIntersecting) views.push(e.target);
+      });
+      inView = views.length > 0;
+      ask();
+    });
+    eye.observe(root);
+    if (live) eye.observe(live);
+  } else inView = true;
+  ask();
+  setInterval(ask, STATUS_MS);
 })();
