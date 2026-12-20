@@ -201,6 +201,17 @@ body:has(.top-bare) .hero-media { top: 0; }
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px); mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
 .d2-pv-msgs.d2-fade { opacity: 0; }
 @media (max-width: 899px) { .d2-pv { height: 216px; } }
+/* one panel plays at a time; the others hold a whole conversation, still. The button sits in the heading row, out of the
+   flow, so it moves nothing; its tap area is larger than the icon. */
+.d2-pv { position: relative; }
+.d2-pv-msgs.d2-still .s-b { animation: none; }
+.d2-paused .s-typing i { animation-play-state: paused; }
+.d2-pv-btn { position: absolute; top: 0; right: 0; width: 44px; height: 34px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--gold); opacity: 0.75; cursor: pointer; }
+.d2-pv-btn:hover { opacity: 1; }
+@media (max-width: 374px) { .d2-pv-h { letter-spacing: 0.06em; padding-right: 22px; } } /* room for the button */
+.d2-pv-btn:focus-visible { opacity: 1; outline: 2px solid var(--gold); outline-offset: -4px; }
+.d2-pv-btn::before { content: ""; position: absolute; top: 50%; left: 50%; width: 10px; height: 12px; transform: translate(-50%, -50%); background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.d2-pv-btn.is-playing::before { clip-path: none; background: linear-gradient(to right, currentColor 0 35%, transparent 35% 65%, currentColor 65%); }
 
 /* scrollbars in the site's colours (panels and the real chat), never the default white bar */
 .d2-pv-msgs, .chat-log { scrollbar-width: thin; scrollbar-color: rgba(216, 183, 126, 0.5) transparent; }

@@ -2,9 +2,12 @@
  * with its OWN sample-conversation panel. The samples are static, prewritten fiction: no Brain request, no model,
  * nothing sent anywhere, and they never touch the real chat log (assets/chat.js owns that). A sample never plays
  * inside the chat phone (owner 18 Dec 2026); the empty phone keeps its invitation and gold arrow.
- * Each panel has a fixed height (home2.css): messages scroll inside it, the page never moves. A panel plays only while
- * it is on screen, the tab is visible and nobody is hovering or focusing it; prefers-reduced-motion (or ?instant=1)
- * shows one whole conversation, still. Chapter III's cards (Her Lead / Switch / Your Lead) change only Chapter III's panel.
+ * Each panel has a fixed height (home2.css): messages scroll inside it, the page never moves.
+ * ONE panel plays at a time (owner 20 Dec 2026); the others show a whole conversation, still. A panel takes the turn
+ * when it comes into view, and hands it on when its conversation ends. Playback pauses while a panel is hovered or has
+ * keyboard focus, while the visitor uses the real chat, in a hidden tab, and with the pause button on every panel.
+ * prefers-reduced-motion (or ?instant=1) shows whole conversations, still, with no button. Chapter III's cards (Her Lead
+ * / Switch / Your Lead) change only Chapter III's panel and give it the turn.
  * No globals: one IIFE (ui scripts share one scope). */
 (function () {
   "use strict";
@@ -45,6 +48,8 @@
   };
   var WORDS = {
     sample: "Sample conversation",
+    play: "Play sample conversation",
+    pause: "Pause sample conversation",
     /* the invitation inside the empty chat (owner 17-18 Dec; lower third, 20 Dec); CSS shows it only while the log is empty */
     emptyH: "Write to me.",
     emptyP: "I want to hear from you."
@@ -61,6 +66,18 @@
   }
   var HOLD = 4200; /* the finished conversation stays readable */
   var FADE = 450;
+  var CHAT_REST = 15000; /* the samples stay still this long after the visitor last did something in the real chat */
+  var ENTER = 0.59; /* a panel is in view once about 60 % of it shows ... */
+  var LEAVE = 0.2; /* ... and stays so until less than 20 % does */
+
+  /** Who plays next when `from` has finished: the next panel in view, in page order; null = `from` plays on. */
+  function nextTurn(seen, from) {
+    for (var n = 1; n < seen.length; n++) {
+      var k = (from + n) % seen.length;
+      if (seen[k]) return k;
+    }
+    return null;
+  }
 
   /** Where a sample may play: always its own panel, never the chat phone (owner 18 Dec 2026). */
   function where() {
@@ -68,7 +85,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { where: where, POOLS: POOLS, WORDS: WORDS, DYNAMICS: DYNAMICS, readDelay: readDelay, typeDelay: typeDelay, HOLD: HOLD };
+    module.exports = { where: where, POOLS: POOLS, WORDS: WORDS, DYNAMICS: DYNAMICS, readDelay: readDelay, typeDelay: typeDelay, HOLD: HOLD, nextTurn: nextTurn };
     return;
   }
 
@@ -121,10 +138,13 @@
     this.wait = 0;
     this.t0 = 0;
     this.seen = false;
-    this.held = false;
+    this.over = false; /* a mouse is on it */
+    this.focused = false; /* keyboard focus is in it */
+    this.started = false; /* its current conversation has been played */
+    this.btn = null;
   }
   Panel.prototype.running = function () {
-    return this.seen && !this.held && !document.hidden;
+    return active === this && !blocked();
   };
   Panel.prototype.schedule = function (ms, fn) {
     this.due = fn;
@@ -148,20 +168,35 @@
     this.timer = null;
     this.wait = Math.max(0, this.wait - (Date.now() - this.t0));
   };
-  Panel.prototype.sync = function () {
-    if (this.running()) this.kick();
-    else this.pause();
+  /** Its button says pause: it has the turn and only a passing hover or focus may be holding it. */
+  Panel.prototype.mine = function () {
+    return active === this && !stopped && !chatInUse();
   };
-  Panel.prototype.add = function (who, text) {
+  Panel.prototype.sync = function () {
+    var on = this.running();
+    if (on) this.kick();
+    else this.pause();
+    this.el.classList.toggle("d2-paused", !on);
+    if (this.btn) {
+      var mine = this.mine();
+      this.btn.setAttribute("aria-label", mine ? WORDS.pause : WORDS.play);
+      this.btn.setAttribute("title", mine ? WORDS.pause : WORDS.play);
+      this.btn.classList.toggle("is-playing", mine);
+    }
+  };
+  Panel.prototype.put = function (who, text) {
     var li = document.createElement("li");
     li.className = "s-b s-" + who;
     li.textContent = text; /* never HTML */
     this.list.appendChild(li);
+  };
+  Panel.prototype.add = function (who, text) {
+    this.put(who, text);
     this.scroll();
   };
   Panel.prototype.scroll = function () {
     var l = this.list;
-    if (l.scrollTo && !still) l.scrollTo({ top: l.scrollHeight, behavior: "smooth" });
+    if (l.scrollTo) l.scrollTo({ top: l.scrollHeight, behavior: "smooth" });
     else l.scrollTop = l.scrollHeight;
   };
   Panel.prototype.typing = function (on) {
@@ -183,13 +218,7 @@
     var c = p.pool()[p.conv];
     if (!c) return;
     if (p.i >= c.length) {
-      p.schedule(HOLD, function () {
-        p.list.classList.add("d2-fade");
-        p.schedule(FADE, function () {
-          p.conv = (p.conv + 1) % p.pool().length;
-          p.begin();
-        });
-      });
+      p.schedule(HOLD, function () { over(p); });
       return;
     }
     var m = c[p.i];
@@ -211,73 +240,188 @@
       });
     }
   };
+  /** Clears the panel and plays its conversation from the first line. */
   Panel.prototype.begin = function () {
-    this.pause();
-    this.due = null;
     this.i = 0;
+    this.started = true;
     this.list.textContent = "";
-    this.list.classList.remove("d2-fade");
+    this.list.classList.remove("d2-fade", "d2-still");
     this.list.scrollTop = 0;
-    if (still) {
-      var p = this;
-      (p.pool()[p.conv] || []).forEach(function (m) { p.add(m[0], m[1]); });
-      p.list.scrollTop = 0;
-      return;
-    }
     this.step();
   };
-  Panel.prototype.use = function (key) {
+  /** The next conversation (the first one if it has not played yet), after `wait` ms. */
+  Panel.prototype.next = function (wait) {
+    var p = this;
+    var go = function () {
+      if (p.started) p.conv = (p.conv + 1) % p.pool().length;
+      p.begin();
+    };
+    p.schedule(wait, function () {
+      p.list.classList.add("d2-fade");
+      p.schedule(FADE, go);
+    });
+  };
+  /** Still: whatever has not been said yet is simply there, so the panel always holds a whole conversation. */
+  Panel.prototype.rest = function () {
+    this.pause();
+    this.due = null;
+    this.typing(false);
+    var c = this.pool()[this.conv] || [];
+    this.list.classList.add("d2-still");
+    this.list.classList.remove("d2-fade");
+    for (; this.i < c.length; this.i++) this.put(c[this.i][0], c[this.i][1]);
+  };
+  /** A whole conversation from the top, still. */
+  Panel.prototype.show = function (key) {
     this.key = key;
     this.conv = 0;
+    this.i = 0;
+    this.started = false;
+    this.list.textContent = "";
+    this.rest();
+    this.list.scrollTop = 0;
     var h = this.el.querySelector(".d2-pv-h");
-    if (h && DYNAMICS[key]) h.textContent = WORDS.sample + " · " + DYNAMICS[key];
-    this.begin();
+    if (h && DYNAMICS[key]) h.textContent = WORDS.sample + " \u00b7 " + DYNAMICS[key];
   };
+
+  /* ---------- whose turn it is ---------- */
+  var active = null; /* the one panel that may animate */
+  var p3 = null; /* Chapter III's panel */
+  var chosen = false; /* a Chapter III card was pressed: its panel keeps the turn while it is in view */
+  var stopped = false; /* the visitor pressed pause: nothing plays until they press play or a card */
+  var asked = false; /* play was pressed on a hovered or focused panel: that hover does not hold it back */
+  var chatAt = 0; /* when the visitor last used the real chat */
+  var chatTimer = null;
+
+  function chatInUse() {
+    if (!chat) return false;
+    return chat.classList.contains("chat-full") || chat.contains(document.activeElement) || Date.now() - chatAt < CHAT_REST;
+  }
+  function blocked() {
+    return stopped || document.hidden || chatInUse() || (!asked && panels.some(function (p) { return p.over || p.focused; }));
+  }
+  function syncAll() {
+    if (!blocked() && !(active && active.seen)) turn(chosen && p3.seen ? p3 : panels.filter(function (p) { return p.seen; })[0] || null);
+    panels.forEach(function (p) { p.sync(); });
+  }
+  function turn(p) {
+    if (active === p) return;
+    var was = active;
+    active = p;
+    if (was) was.rest();
+    if (p) p.next(p.started ? 700 : 0);
+  }
+  function over(p) {
+    var k = chosen && p === p3 ? null : nextTurn(panels.map(function (x) { return x.seen; }), panels.indexOf(p));
+    if (k === null) p.next(0);
+    else turn(panels[k]);
+    syncAll();
+  }
+  function usedChat() {
+    chatAt = Date.now();
+    clearTimeout(chatTimer);
+    chatTimer = setTimeout(syncAll, CHAT_REST + 50);
+    syncAll();
+  }
 
   Array.prototype.forEach.call(sec.querySelectorAll(".d2-pv"), function (el) {
     var p = new Panel(el);
     panels.push(p);
-    el.addEventListener("mouseenter", function () { p.held = true; p.sync(); });
-    el.addEventListener("mouseleave", function () { p.held = false; p.sync(); });
-    el.addEventListener("focusin", function () { p.held = true; p.sync(); });
-    el.addEventListener("focusout", function () { p.held = false; p.sync(); });
+    if (el.hasAttribute("data-dynamic")) p3 = p;
+    if (still) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "d2-pv-btn";
+    el.appendChild(b);
+    p.btn = b;
+    b.addEventListener("click", function () {
+      if (p.mine()) {
+        stopped = true;
+        asked = false;
+      } else {
+        stopped = false;
+        asked = true;
+        chatAt = 0;
+        chosen = p === p3;
+        p.seen = true; /* pressed, so it is on screen, even if less than 60 % of it is */
+        turn(p);
+      }
+      syncAll();
+    });
+    /* a touch leaves no hover behind, so only a real mouse counts; a tapped button is not keyboard focus */
+    el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { p.over = true; syncAll(); } });
+    el.addEventListener("pointerleave", function () { p.over = false; asked = false; syncAll(); });
+    el.addEventListener("focusin", function (e) { if (e.target.matches(":focus-visible")) { p.focused = true; syncAll(); } });
+    el.addEventListener("focusout", function () { if (p.focused) asked = false; p.focused = false; syncAll(); });
   });
 
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        panels.forEach(function (p) {
-          if (p.el === e.target) { p.seen = e.isIntersecting; p.sync(); }
+  if (!still) {
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) {
+        var came = [];
+        es.forEach(function (e) {
+          panels.forEach(function (p) {
+            if (p.el !== e.target) return;
+            if (!p.seen && e.intersectionRatio >= ENTER) { p.seen = true; came.push(p); }
+            else if (p.seen && e.intersectionRatio < LEAVE) {
+              p.seen = false;
+              if (p === p3) chosen = false;
+              if (p === active && !stopped) turn(null);
+            }
+          });
         });
-      });
-    }, { threshold: 0.2 });
-    panels.forEach(function (p) { io.observe(p.el); });
-  } else {
-    panels.forEach(function (p) { p.seen = true; });
+        if (came.length && !blocked()) {
+          if (came.indexOf(p3) >= 0 && chosen) turn(p3);
+          else if (!(chosen && p3.seen)) turn(came[0]);
+        }
+        syncAll();
+      }, { threshold: [0, LEAVE, 0.6, 1] });
+      panels.forEach(function (p) { io.observe(p.el); });
+    } else {
+      panels.forEach(function (p) { p.seen = true; });
+    }
+    document.addEventListener("visibilitychange", syncAll);
+    if (chat) {
+      /* using the chat: focus in it, a click, a key, its log scrolling, a new line in it, or full screen */
+      ["focusin", "focusout", "click", "keydown"].forEach(function (n) { chat.addEventListener(n, usedChat); });
+      var log = chat.querySelector(".chat-log");
+      if (log) {
+        log.addEventListener("scroll", usedChat, { passive: true });
+        if (window.MutationObserver) new MutationObserver(usedChat).observe(log, { childList: true });
+      }
+      if (window.MutationObserver) new MutationObserver(syncAll).observe(chat, { attributes: true, attributeFilter: ["class"] });
+    }
   }
-  document.addEventListener("visibilitychange", function () { panels.forEach(function (p) { p.sync(); }); });
 
-  /* Chapter III: the selected dynamic plays in Chapter III's own panel; the other panels carry on untouched. */
-  var p3 = null;
-  panels.forEach(function (p) { if (p.el.hasAttribute("data-dynamic")) p3 = p; });
+  /* Chapter III: the selected dynamic shows in Chapter III's own panel and, when the visitor chose it, plays there first. */
   var cards = sec.querySelectorAll(".d2-path");
-  function choose(k) {
+  function choose(k, byVisitor) {
     Array.prototype.forEach.call(cards, function (b) {
       var on = b.getAttribute("data-k") === k;
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    if (p3) p3.use(k);
+    if (!p3) return;
+    p3.show(k);
+    if (!byVisitor || still) return;
+    chosen = true;
+    stopped = false;
+    chatAt = 0;
+    if (p3.seen) {
+      if (active === p3) p3.next(0);
+      else turn(p3);
+    }
+    syncAll();
   }
   Array.prototype.forEach.call(cards, function (b) {
     /* a button: mouse, touch and keyboard (Enter/Space) all arrive as click */
-    b.addEventListener("click", function () { choose(b.getAttribute("data-k")); });
+    b.addEventListener("click", function () { choose(b.getAttribute("data-k"), true); });
   });
 
   panels.forEach(function (p) {
-    if (p === p3) return;
-    p.begin();
+    if (p !== p3) p.show(p.key);
   });
   var first = q.get("dynamic");
-  choose(DYNAMICS[first] ? first : "her");
+  choose(DYNAMICS[first] ? first : "her", false);
+  syncAll();
 })();
