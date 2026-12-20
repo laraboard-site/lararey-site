@@ -26,6 +26,8 @@
 .lara-chat.chat-full { position: fixed; inset: 0; z-index: 1000; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .lara-chat.chat-full .chat-frame { max-width: none; height: 100%; border-radius: 0; border: 0; }
 .chat-full-page { overflow: hidden; }
+/* the sticky column is its own stacking context: without this the page header lies over the full-screen chat */
+.chat-full-page .d2-side { z-index: 1000; }
 
 /* the backend is off: the input and Send stay, visibly disabled (owner 18 Dec 2026) */
 .chat-offline #chat-input:disabled { opacity: .6; cursor: not-allowed; }
