@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://lararey.goatcounter.com; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src https://lararey.goatcounter.com; script-src 'sha256-xtqK9eamy0VPktplWBAhb0JufZQ4GNKEMCuMJn2NN+M=' 'self' https://gc.zgo.at">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://lararey.goatcounter.com; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src https://challenges.cloudflare.com; connect-src https://lararey.goatcounter.com https://lara-chat-relay.lararey1989.workers.dev; script-src 'sha256-xtqK9eamy0VPktplWBAhb0JufZQ4GNKEMCuMJn2NN+M=' 'self' https://gc.zgo.at https://challenges.cloudflare.com">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="index, follow">
 <title>Lara Rey — Not from your world. Curious about yours.</title>
@@ -83,13 +83,13 @@
     <div class="d2-side">
       <div class="d2-invite"><h3 class="d2-invite-h">Say hi.</h3><p class="d2-invite-p">Tell me something true about your day. I&#x27;ll trade you one of mine.</p>
         <p class="d2-invite-try"><span class="d2-live" aria-hidden="true"></span>Chat with me here. No sign-up needed.</p></div>
-<section class="lara-chat chat-phone" id="chat" data-relay="" data-offline aria-labelledby="chat-title">
+<section class="lara-chat chat-phone" id="chat" data-relay="https://lara-chat-relay.lararey1989.workers.dev" data-sitekey="0x4AAAAAAGz-Wa58lTG2024n" aria-labelledby="chat-title">
   <div class="chat-frame">
     <div class="chat-head"><span class="chat-dot" aria-hidden="true"></span><h2 id="chat-title" class="chat-name">Lara</h2>
       <span class="chat-status" role="status"></span><button type="button" class="chat-full-btn" aria-pressed="false"></button></div>
     <div class="chat-body"><ol class="chat-log" aria-live="polite"></ol></div>
     <form class="chat-form" autocomplete="off"><label class="chat-label" for="chat-input"></label>
-      <textarea id="chat-input" rows="1" maxlength="1000" disabled></textarea><button type="submit" class="chat-send" disabled></button></form>
+      <textarea id="chat-input" rows="1" maxlength="1000"></textarea><button type="submit" class="chat-send"></button></form>
   </div>
 </section>
     </div>
