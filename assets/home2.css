@@ -76,26 +76,32 @@ body:has(.top-bare) .hero-media { top: 0; }
 /* phones: one column that may shrink below its content's width (a long line while she is away overflowed to 440 px; 622e 17 Dec) */
 @media (max-width: 899px) { .d2-grid { grid-template-columns: minmax(0, 1fr); } }
 
-.d2-chapters { list-style: none; margin: 0; padding: 0 0 0 32px; display: grid; gap: 14px; position: relative; }
+.d2-chapters { list-style: none; margin: 0; padding: 0 0 0 32px; display: grid; gap: 30px; position: relative; }
 .d2-chapters::before { content: ""; position: absolute; left: 10px; top: 16px; bottom: 16px; width: 2px; background: linear-gradient(var(--gold), rgba(216, 183, 126, 0.35)); }
 .d2-node, .d2-path { display: block; width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; background: #171311;
   border: 1px solid rgba(216, 183, 126, 0.24); border-radius: 14px; transition: border-color 0.25s, transform 0.25s, background-color 0.25s; }
 .d2-node { position: relative; padding: 14px 18px; }
 .d2-node::before { content: ""; position: absolute; left: -28px; top: 20px; width: 12px; height: 12px; border-radius: 50%; background: var(--night-2); border: 2px solid var(--gold); transition: background-color 0.25s, box-shadow 0.25s; }
-.d2-node:hover, .d2-node.on { border-color: var(--gold); background: #1e1814; transform: translateX(4px); }
-.d2-node.on::before { background: var(--gold); box-shadow: 0 0 0 6px rgba(216, 183, 126, 0.18); }
+/* owner 20 Dec 2026: the chapters are headings now, not hover targets; each carries its own sample panel */
+.d2-node { cursor: default; border-color: rgba(216, 183, 126, 0.4); }
+.d2-node::before { background: var(--gold); box-shadow: 0 0 0 5px rgba(216, 183, 126, 0.16); }
 .d2-k { display: block; font: 600 0.72rem/1.3 var(--display); letter-spacing: 0.22em; color: var(--gold); text-transform: uppercase; }
 .d2-t { display: block; font: 600 1.3rem/1.2 var(--display); margin: 2px 0; color: var(--light); }
 .d2-d { display: block; color: var(--light-soft); font-size: 0.95rem; }
 
-.d2-branch { margin: 18px 0 0 32px; height: 34px; }
+.d2-branch { margin: 16px 0 0; height: 34px; }
 .d2-branch svg { width: 100%; height: 34px; overflow: visible; display: block; }
 .d2-branch path { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-dasharray: 6 6; animation: d2-flow 2.4s linear infinite; }
 @keyframes d2-flow { to { stroke-dashoffset: -24; } }
-.d2-paths-h { margin: 6px 0 12px 32px; font: 600 0.72rem/1.3 var(--display); letter-spacing: 0.28em; color: var(--gold); text-transform: uppercase; }
-.d2-paths { list-style: none; margin: 0 0 0 32px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.d2-paths-h { margin: 6px 0 12px; font: 600 0.72rem/1.3 var(--display); letter-spacing: 0.28em; color: var(--gold); text-transform: uppercase; }
+.d2-paths { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .d2-path { padding: 0; overflow: hidden; }
-.d2-path:hover, .d2-path.on { border-color: var(--gold); transform: translateY(-4px); }
+.d2-path:hover { border-color: var(--gold); transform: translateY(-4px); }
+/* the chosen dynamic stays plainly marked: gold frame, lifted, full colour, its name in gold */
+.d2-path.on { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gold), 0 10px 30px rgba(216, 183, 126, 0.22); }
+.d2-path.on .d2-ph img { filter: none; }
+.d2-path.on .d2-t { color: var(--gold); }
+.d2-path:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .d2-mid { border-color: rgba(216, 183, 126, 0.55); }
 .d2-ph { position: relative; display: block; }
 .d2-ph img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; filter: saturate(0.85) brightness(0.8); }
@@ -105,9 +111,6 @@ body:has(.top-bare) .hero-media { top: 0; }
 .d2-path .d2-t { font-size: 1.1rem; }
 .d2-path .d2-d { font-size: 0.88rem; }
 
-.d2-card { margin: 18px 0 0 32px; padding: 12px 14px; border: 1px dashed rgba(216, 183, 126, 0.6); border-radius: 14px; background: rgba(216, 183, 126, 0.05); }
-.d2-card-h { margin: 0 0 8px; font: 600 0.7rem/1.3 var(--sans); letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; }
-.d2-card-msgs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 
 .d2-foot { margin: 26px 0 0 32px; color: var(--light-soft); font-size: 0.95rem; }
 .d2-foot p { margin: 0; }
@@ -116,7 +119,6 @@ body:has(.top-bare) .hero-media { top: 0; }
 .d2-cta:hover { background: #e4c690; }
 .d2-soon { margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(216, 183, 126, 0.2); color: var(--light-soft); font-size: 0.92rem; }
 .d2-soon .eyebrow { margin-right: 10px; font-size: 0.7rem; }
-.d2-hint { margin: 12px 0 0; text-align: center; font-size: 0.8rem; color: var(--light-soft); }
 
 /* the invitation, between the map and the live chat (owner revision, 15 Dec) */
 .d2-invite { margin: 0 auto 16px; max-width: 420px; }
@@ -125,8 +127,7 @@ body:has(.top-bare) .hero-media { top: 0; }
 .d2-invite-try { display: flex; align-items: center; gap: 9px; margin: 12px 0 0; font: 600 0.98rem/1.35 var(--sans); color: var(--gold); }
 .d2-live { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #6fdc8c; box-shadow: 0 0 0 0 rgba(111, 220, 140, 0.6); animation: d2-pulse 1.8s infinite; }
 @keyframes d2-pulse { 70% { box-shadow: 0 0 0 9px rgba(111, 220, 140, 0); } 100% { box-shadow: 0 0 0 0 rgba(111, 220, 140, 0); } }
-.d2-fiction { margin: 18px 0 0 32px; color: var(--light-soft); font-size: 0.9rem; }
-.d2-map .d2-hint { margin: 8px 0 0 32px; text-align: left; }
+.d2-fiction { margin: 26px 0 0 32px; color: var(--light-soft); font-size: 0.9rem; }
 
 /* the phone: the SAME chat component (assets/chat.js), framed */
 .lara-chat.chat-phone { padding: 0; background: none; scroll-margin-top: 60px; }
@@ -163,7 +164,6 @@ body:has(.top-bare) .hero-media { top: 0; }
 @media (min-width: 900px) {
   .d2 { padding-top: 64px; padding-bottom: 64px; }
   .d2-grid { grid-template-columns: minmax(0, 1fr) 380px; gap: 44px; }
-  .d2-side { position: sticky; top: 56px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .d2-branch path, .s-b, .s-typing i, .d2-live { animation: none; }
@@ -185,4 +185,36 @@ body:has(.top-bare) .hero-media { top: 0; }
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
   .chat-empty-arrow { animation: chat-empty-nudge 2.4s ease-in-out infinite; }
   @keyframes chat-empty-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+}
+
+/* Sample panels (owner directive 20 Dec 2026): one per chapter, FIXED height, messages scroll inside; the page never
+   moves when a conversation grows or changes. Dashed and muted, plainly not the real chat. */
+.d2-pv { margin-top: 12px; height: 232px; display: flex; flex-direction: column; padding: 10px 12px 12px;
+  border: 1px dashed rgba(216, 183, 126, 0.55); border-radius: 14px; background: rgba(216, 183, 126, 0.045); }
+.d2-ch[data-ch="c3"] .d2-pv { margin-top: 16px; border-style: solid; border-color: rgba(216, 183, 126, 0.7); }
+.d2-pv-h { flex: none; margin: 0 0 8px; font: 600 0.7rem/1.3 var(--sans); letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; }
+.d2-pv-msgs { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 6px 2px 0;
+  display: flex; flex-direction: column; gap: 6px; transition: opacity 0.45s;
+  /* earlier lines fade out at the top instead of being cut */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px); mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
+.d2-pv-msgs.d2-fade { opacity: 0; }
+@media (max-width: 899px) { .d2-pv { height: 216px; } }
+
+/* scrollbars in the site's colours (panels and the real chat), never the default white bar */
+.d2-pv-msgs, .chat-log { scrollbar-width: thin; scrollbar-color: rgba(216, 183, 126, 0.5) transparent; }
+
+/* the website chat's AI disclosure (owner 20 Dec 2026): lowercase, subtle, readable, above the window, in full screen too */
+.chat-ai { margin: 0 0 10px; font: 500 0.78rem/1.3 var(--sans); letter-spacing: 0.08em; color: var(--light-soft); }
+.lara-chat.chat-full { display: flex; flex-direction: column; }
+.lara-chat.chat-full .chat-ai { flex: none; margin: 0; padding: 8px 16px; text-align: center; background: var(--night); border-bottom: 1px solid rgba(246, 240, 231, 0.12); }
+.lara-chat.chat-phone.chat-full .chat-frame { height: auto; flex: 1; min-height: 0; width: 100%; margin: 0; }
+.lara-chat.chat-full .chat-frame { width: 100%; margin: 0; }
+
+/* Desktop (owner 20 Dec 2026): the real chat runs the full height of the three chapters and ends level with them.
+   contain: size keeps its messages out of the row height, so the window never grows as the conversation does. */
+@media (min-width: 900px) {
+  .d2-grid { align-items: stretch; }
+  .d2-side { position: relative; display: flex; flex-direction: column; }
+  .d2-side > .lara-chat.chat-phone:not(.chat-full) { flex: 1 1 auto; min-height: 600px; contain: size; display: flex; flex-direction: column; }
+  .d2-side > .lara-chat.chat-phone:not(.chat-full) .chat-frame { height: auto; flex: 1; min-height: 0; }
 }

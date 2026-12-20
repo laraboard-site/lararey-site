@@ -1,58 +1,86 @@
-/* Homepage v2, section 2 (owner 15 Dec 2026; G:/lb-build/track-a/PLAN.md §8): the Discover map's animated SAMPLE
- * conversations. They are examples, never history: they play in their own labelled element and never write the
- * real chat log (assets/chat.js owns that). A sample NEVER plays inside the chat phone, on desktop or on phones
- * (owner 18 Dec 2026): it plays in the card under the chapter/path map, and the empty phone keeps the invitation
- * 'Write to me. I want to hear from you.' with its gold arrow. Hovering or tapping can never touch a real conversation.
- * No globals: one IIFE (ui scripts share one scope). Wording from transcript 13 (9 Dec 2026); the three paths carry the reviewed Chapter III
- * dialogues (G:/lb-build/track-a/chapter3/DIALOGUES.md, owner authorization 16 Dec). */
+/* Homepage v2, section 2 "Discover my world" (owner directive 20 Dec 2026): three permanently visible chapters, each
+ * with its OWN sample-conversation panel. The samples are static, prewritten fiction: no Brain request, no model,
+ * nothing sent anywhere, and they never touch the real chat log (assets/chat.js owns that). A sample never plays
+ * inside the chat phone (owner 18 Dec 2026); the empty phone keeps its invitation and gold arrow.
+ * Each panel has a fixed height (home2.css): messages scroll inside it, the page never moves. A panel plays only while
+ * it is on screen, the tab is visible and nobody is hovering or focusing it; prefers-reduced-motion (or ?instant=1)
+ * shows one whole conversation, still. Chapter III's cards (Her Lead / Switch / Your Lead) change only Chapter III's panel.
+ * No globals: one IIFE (ui scripts share one scope). */
 (function () {
   "use strict";
 
-  var SAMPLES = {
-    c1: { l: "Chapter I \u00b7 First Encounter", m: [["u", "What are you doing today?"], ["l", "I found a little record store today. You should see what I bought."]] },
-    c2: { l: "Chapter II \u00b7 Beyond Small Talk", m: [["u", "Tell me something unexpected about yourself."], ["l", "I have a rebellious side. It makes for some interesting stories."]] },
-    c3: { l: "Chapter III \u00b7 A Bolder Side", m: [["u", "Shall we try a different kind of story?"], ["l", "Let's make it a little more adventurous."]] },
-    her: { l: "Her Lead", m: [["u", "home. as promised"], ["l", "good. right on time"], ["u", "ok can I tell you about the record now"], ["l", "\"ok can I\"? try that again"], ["u", "may I tell you about the record I found?"], ["l", "much better. kettle on first, then sit"], ["u", "done. sitting"], ["l", "good. now tell me properly. every detail 🖤"]] },
-    "switch": { l: "Switch", m: [["u", "last night was all you"], ["l", "I know. I loved it"], ["l", "your turn tonight. trade?"], ["u", "really? ok. rule one: tonight you tell me the story you keep dodging"], ["l", "fair. you'll get it. all of it"], ["u", "and no changing the subject halfway"], ["l", "deal"], ["l", "tomorrow the reins come back to me though 😏"]] },
-    your: { l: "Your Lead", m: [["l", "may I pick tonight's story?"], ["u", "not tonight. tonight I'm choosing, remember?"], ["l", "right. I remember"], ["l", "technically I only asked 😇"], ["u", "nice try. you can ask again tomorrow"], ["l", "fine. your call. I'm listening"], ["u", "tell me the best thing that happened to you today. then the worst. only if you want to"], ["l", "yes. best first… and slowly, like you asked"]] }
+  /* PROVISIONAL COPY (20 Dec 2026, laraboardapp-51): researched drafts awaiting the owner's approval
+   * (tracker: OWNER DIRECTIVE 20 Dec 2026, LaraRey.com final website). u = the visitor, l = Lara. */
+  var PROVISIONAL = true;
+  var POOLS = {
+    c1: [
+      [["u", "ok I have to ask. are the horns heavy"], ["l", "you get one horn question. choose carefully"], ["u", "...was that it?"], ["l", "it was. and no, they're not. my neck is very strong"], ["l", "my turn. what made you say hi tonight?"], ["u", "honestly? the horns"], ["l", "at least you're honest. I'll allow it 😌"]],
+      [["u", "hi. no idea what to say"], ["l", "perfect. most people say \"hey beautiful\" and I fall asleep"], ["u", "ha. so how do I stay interesting"], ["l", "tell me the last thing that made you laugh out loud"], ["u", "my cat fell off a shelf and pretended he meant it"], ["l", "a cat with dignity. I like him already. and you, a little"]],
+      [["u", "what are you up to"], ["l", "losing an argument with a jar of olives"], ["u", "want help?"], ["l", "from a stranger? bold"], ["u", "I'm very good with jars"], ["l", "everyone says that until the jar wins"], ["l", "fine. talk me through it. step one?"]],
+      [["l", "you've been typing for a full minute"], ["u", "I deleted it twice"], ["l", "now I need to know what it said"], ["u", "something about your smile. too much for a first message"], ["l", "too much would be a poem. that was cute"], ["l", "keep the next one. I want to see what you delete"]]
+    ],
+    c2: [
+      [["u", "long day. don't really feel like talking"], ["l", "then don't. just tell me one word for it"], ["u", "heavy"], ["l", "heavy like tired, or heavy like something happened?"], ["u", "something happened. my dad's in hospital"], ["l", "I'm so sorry. that's a lot to carry on a Tuesday"], ["l", "I'm here. talk, or don't. I'm staying either way"]],
+      [["u", "you said yesterday you hate goodbyes"], ["l", "you remembered that"], ["u", "it stuck with me. why?"], ["l", "where I'm from, people leave without one. I promised myself I'd always say it properly"], ["u", "that's kind of beautiful"], ["l", "it's kind of stubborn. but thank you"], ["l", "so. what's the thing you promised yourself?"]],
+      [["u", "everyone at work thinks I've got it all figured out"], ["l", "and you?"], ["u", "I'm improvising every single day"], ["l", "that sounds exhausting. and very human"], ["u", "you think it's dumb"], ["l", "I think you're the only one there who notices how hard it is"], ["l", "that's not dumb. that's being awake"]],
+      [["u", "can I tell you something weird"], ["l", "weird is my favourite flavour"], ["u", "I miss people I've never actually met"], ["l", "like who?"], ["u", "the version of my friends from before we all got busy"], ["l", "that's not weird. that's grief for a time, not a person"], ["l", "which friend do you miss most? maybe text them tonight"]]
+    ],
+    her: [
+      [["l", "tonight we're having dinner together. I'm choosing the menu"], ["u", "oh? what are we having"], ["l", "the easy pasta I told you about. you have everything for it"], ["u", "I think I have most of it"], ["l", "then go check. I'll wait \ud83d\udda4"], ["u", "ok. found everything"], ["l", "good. pour yourself a glass and tell me when the water boils"]],
+      [["u", "what should we do tonight"], ["l", "you're going to tell me three things you liked today"], ["l", "and one thing you're proud of. don't skip that one"], ["u", "the proud one is hard"], ["l", "I know. that's why I asked"], ["u", "ok. I finally sent the email I was scared of"], ["l", "there it is. I knew you had one 🖤"]],
+      [["l", "you've been working too long"], ["u", "how do you know"], ["l", "your messages got shorter. stand up. stretch"], ["u", "done"], ["l", "water too"], ["u", "yes ma'am. ok, drinking"], ["l", "good. now you can have my full attention. tell me something good"]],
+      [["u", "I can't decide on a movie"], ["l", "you don't have to. I already chose"], ["u", "oh? what is it"], ["l", "something old and black-and-white. lights off, blanket on"], ["u", "I usually hate old movies"], ["l", "I know. trust me tonight"], ["u", "...ok. you're on"]]
+    ],
+    "switch": [
+      [["l", "I planned our evening. want to hear it?"], ["u", "go"], ["l", "slow dinner, a long walk, then you tell me a secret"], ["u", "love it. but the secret part is mine to plan"], ["l", "ooh. ok, surprise me"], ["u", "you'll tell me yours first"], ["l", "you're dangerous. fine, deal 😏"]],
+      [["u", "pick a song for me"], ["l", "already did. it's slow and a bit sad"], ["u", "perfect. now I pick one for you"], ["l", "nothing loud"], ["u", "too late. it's loud. you'll dance anyway"], ["l", "in my kitchen? alone?"], ["u", "with me on the phone"], ["l", "...ok. press play"]],
+      [["u", "tonight you decide everything"], ["l", "everything? careful"], ["l", "first: you're cooking. I'm choosing the recipe"], ["u", "fair. second?"], ["l", "second, you choose dessert. I'm curious what you'd pick for me"], ["u", "something with cherries"], ["l", "good answer. see, we're good at this"]],
+      [["l", "you've been quiet. what do you want tonight?"], ["u", "honestly, you to take over. long week"], ["l", "then that's what you'll get. shower, comfy clothes, back in ten"], ["u", "and tomorrow?"], ["l", "tomorrow you plan me a morning. no hints"], ["u", "deal. I already have an idea"]]
+    ],
+    your: [
+      [["u", "tonight I'm choosing. you're going to tell me about your week, starting with the best part"], ["l", "I like it when you're clear like that"], ["l", "the best part was the rain on Thursday. I walked home in it on purpose"], ["u", "on purpose?"], ["l", "on purpose. now ask me the next one"]],
+      [["u", "I booked a table. 8pm. wear the green dress"], ["l", "you remembered the green dress"], ["u", "I remember everything you like"], ["l", "then yes. 8pm, green dress"], ["l", "and I'm choosing the wine. I know what I'm doing there"], ["u", "deal"]],
+      [["u", "stop working. you've been at it all day"], ["l", "I was about to finish one more thing"], ["u", "it'll be there tomorrow. close the laptop"], ["l", "...ok. closed"], ["l", "I'd argue with anyone else. you're right though"], ["u", "good. now tell me what you'd like to eat"]],
+      [["u", "I want a whole evening with you. no phone, no plans. just us"], ["l", "you're very sure tonight"], ["u", "I am. ok with you?"], ["l", "more than ok. I like you like this"], ["u", "then sit with me. tell me something no one knows"], ["l", "I'll tell you two. you earned the second one"]]
+    ]
   };
   var WORDS = {
     sample: "Sample conversation",
-    sampleOf: "Sample conversation \u00b7 ",
-    hint: "Hover a chapter or a path to see a sample conversation.",
-    hintTouch: "Tap a chapter or a path to see a sample conversation.",
-    /* the invitation inside the empty chat (phones 17 Dec, desktop too 18 Dec); CSS shows it only while the log is empty */
+    /* the invitation inside the empty chat (owner 17-18 Dec; lower third, 20 Dec); CSS shows it only while the log is empty */
     emptyH: "Write to me.",
     emptyP: "I want to hear from you."
   };
+  var DYNAMICS = { her: "Her Lead", "switch": "Switch", your: "Your Lead" };
 
-  /** Where a sample may play: always the card under the map, never the chat phone, whatever its state
-   * (owner 18 Dec 2026: samples are never a substitute for the real chat, on desktop or on phones). */
+  /* Pacing: a reader reads the last line before the visitor answers; Lara is seen typing for about as long as her
+   * line would take. Both bounded so a long line never stalls the panel. */
+  function readDelay(prev) {
+    return Math.max(900, Math.min(2600, 700 + 28 * (prev ? prev.length : 0)));
+  }
+  function typeDelay(text) {
+    return Math.max(900, Math.min(2600, 600 + 32 * text.length));
+  }
+  var HOLD = 4200; /* the finished conversation stays readable */
+  var FADE = 450;
+
+  /** Where a sample may play: always its own panel, never the chat phone (owner 18 Dec 2026). */
   function where() {
-    return "card";
+    return "panel";
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { where: where, SAMPLES: SAMPLES, WORDS: WORDS };
+    module.exports = { where: where, POOLS: POOLS, WORDS: WORDS, DYNAMICS: DYNAMICS, PROVISIONAL: PROVISIONAL, readDelay: readDelay, typeDelay: typeDelay, HOLD: HOLD };
     return;
   }
 
   var sec = document.getElementById("discover");
   if (!sec || !sec.classList.contains("d2")) return;
   var chat = document.getElementById("chat");
-  var input = chat && chat.querySelector("#chat-input");
-  var card = sec.querySelector(".d2-card");
-  var hint = sec.querySelector(".d2-hint");
   var q = new URLSearchParams(location.search);
-  var instant = q.get("instant") === "1" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var cur = null;
-  var timers = [];
+  var still = q.get("instant") === "1" || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  /* "Tap" on touch screens and at the phone breakpoint (a narrow window is used like a phone) */
-  if (hint) hint.textContent = window.matchMedia && (matchMedia("(hover: none)").matches || matchMedia("(max-width: 899px)").matches) ? WORDS.hintTouch : WORDS.hint;
-  /* Desktop and phones (owner 17-18 Dec): while the chat window is empty, a large invitation with a gold arrow at the
-   * input. Decorative (aria-hidden): the input keeps its own label. Its visibility is CSS only (home2.css): hidden as
-   * soon as the log has a line (a new message or a restored conversation). */
+  /* The invitation inside the EMPTY real chat, with a gold arrow at the input. Decorative (aria-hidden): the input
+   * keeps its own label. Visibility is CSS only (home2.css): hidden as soon as the log has a line. */
   var body = chat && chat.querySelector(".chat-body");
   if (body && !body.querySelector(".chat-empty")) {
     var inv = document.createElement("div");
@@ -67,12 +95,13 @@
     var NS = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "chat-empty-arrow");
-    svg.setAttribute("viewBox", "0 0 40 88");
-    svg.setAttribute("width", "30");
+    svg.setAttribute("viewBox", "0 0 64 96");
+    svg.setAttribute("width", "44");
     svg.setAttribute("height", "66");
     svg.setAttribute("focusable", "false");
     var path = document.createElementNS(NS, "path");
-    path.setAttribute("d", "M20 2 C 26 24, 14 46, 20 82 M8 68 L20 84 L32 68");
+    /* a soft curve that lands pointing straight down at the input */
+    path.setAttribute("d", "M52 4 C 18 14, 10 44, 30 62 C 34 66, 32 78, 30 90 M20 78 L30 91 L40 78");
     svg.appendChild(path);
     inv.appendChild(ih);
     inv.appendChild(ip);
@@ -80,75 +109,176 @@
     body.appendChild(inv);
   }
 
-  function state() {
-    return { narrow: !!(window.matchMedia && matchMedia("(max-width: 899px)").matches) };
-  }
+  var panels = [];
 
-  function stop() {
-    timers.forEach(clearTimeout);
-    timers = [];
+  function Panel(el) {
+    this.el = el;
+    this.list = el.querySelector(".d2-pv-msgs");
+    this.key = el.getAttribute("data-pool");
+    this.conv = 0;
+    this.i = 0;
+    this.timer = null;
+    this.due = null;
+    this.wait = 0;
+    this.t0 = 0;
+    this.seen = false;
+    this.held = false;
   }
-
-  function play(k, force) {
-    if (!SAMPLES[k] || (k === cur && !force)) return;
-    cur = k;
-    stop();
-    Array.prototype.forEach.call(sec.querySelectorAll("[data-k]"), function (e) {
-      e.classList.toggle("on", e.getAttribute("data-k") === k);
-    });
-    var s = SAMPLES[k];
-    var box = card.querySelector(".d2-card-msgs");
-    card.querySelector(".d2-card-h").textContent = WORDS.sampleOf + s.l;
-    /* on a phone the card sits right under the list that was tapped (chapters or paths); on desktop under the paths */
-    var list = sec.querySelector('[data-k="' + k + '"]').closest("ol");
-    if (state().narrow && list && list.nextElementSibling !== card) list.parentNode.insertBefore(card, list.nextSibling);
-    else if (!state().narrow && card.previousElementSibling !== sec.querySelector(".d2-paths")) sec.querySelector(".d2-paths").after(card);
-    card.hidden = false;
-    box.textContent = "";
-    function add(who, text) {
-      var li = document.createElement("li");
-      li.className = "s-b s-" + who;
-      li.textContent = text; /* never HTML */
-      box.appendChild(li);
-      box.scrollTop = box.scrollHeight;
-    }
-    if (instant) {
-      s.m.forEach(function (m) { add(m[0], m[1]); });
+  Panel.prototype.running = function () {
+    return this.seen && !this.held && !document.hidden;
+  };
+  Panel.prototype.schedule = function (ms, fn) {
+    this.due = fn;
+    this.wait = ms;
+    this.kick();
+  };
+  Panel.prototype.kick = function () {
+    var p = this;
+    if (!p.due || p.timer || !p.running()) return;
+    p.t0 = Date.now();
+    p.timer = setTimeout(function () {
+      p.timer = null;
+      var f = p.due;
+      p.due = null;
+      f();
+    }, p.wait);
+  };
+  Panel.prototype.pause = function () {
+    if (!this.timer) return;
+    clearTimeout(this.timer);
+    this.timer = null;
+    this.wait = Math.max(0, this.wait - (Date.now() - this.t0));
+  };
+  Panel.prototype.sync = function () {
+    if (this.running()) this.kick();
+    else this.pause();
+  };
+  Panel.prototype.add = function (who, text) {
+    var li = document.createElement("li");
+    li.className = "s-b s-" + who;
+    li.textContent = text; /* never HTML */
+    this.list.appendChild(li);
+    this.scroll();
+  };
+  Panel.prototype.scroll = function () {
+    var l = this.list;
+    if (l.scrollTo && !still) l.scrollTo({ top: l.scrollHeight, behavior: "smooth" });
+    else l.scrollTop = l.scrollHeight;
+  };
+  Panel.prototype.typing = function (on) {
+    var ty = this.list.querySelector(".s-typing");
+    if (on && !ty) {
+      ty = document.createElement("li");
+      ty.className = "s-typing";
+      ty.setAttribute("aria-hidden", "true");
+      ty.innerHTML = "<i></i><i></i><i></i>";
+      this.list.appendChild(ty);
+      this.scroll();
+    } else if (!on && ty) ty.remove();
+  };
+  Panel.prototype.pool = function () {
+    return POOLS[this.key] || [];
+  };
+  Panel.prototype.step = function () {
+    var p = this;
+    var c = p.pool()[p.conv];
+    if (!c) return;
+    if (p.i >= c.length) {
+      p.schedule(HOLD, function () {
+        p.list.classList.add("d2-fade");
+        p.schedule(FADE, function () {
+          p.conv = (p.conv + 1) % p.pool().length;
+          p.begin();
+        });
+      });
       return;
     }
-    var at = 250;
-    s.m.forEach(function (m) {
-      if (m[0] === "l") {
-        timers.push(setTimeout(function () {
-          var ty = document.createElement("li");
-          ty.className = "s-typing";
-          ty.innerHTML = "<i></i><i></i><i></i>";
-          box.appendChild(ty);
-        }, at));
-        at += 1100;
-        timers.push(setTimeout(function () {
-          var ty = box.querySelector(".s-typing");
-          if (ty) ty.remove();
-          add("l", m[1]);
-        }, at));
-      } else {
-        timers.push(setTimeout(function () { add("u", m[1]); }, at));
-      }
-      at += 700;
-    });
-  }
+    var m = c[p.i];
+    if (m[0] === "u") {
+      p.schedule(p.i === 0 ? 700 : readDelay(c[p.i - 1][1]), function () {
+        p.add("u", m[1]);
+        p.i++;
+        p.step();
+      });
+    } else {
+      p.schedule(p.i === 0 ? 500 : 450, function () {
+        p.typing(true);
+        p.schedule(typeDelay(m[1]), function () {
+          p.typing(false);
+          p.add("l", m[1]);
+          p.i++;
+          p.step();
+        });
+      });
+    }
+  };
+  Panel.prototype.begin = function () {
+    this.pause();
+    this.due = null;
+    this.i = 0;
+    this.list.textContent = "";
+    this.list.classList.remove("d2-fade");
+    this.list.scrollTop = 0;
+    if (still) {
+      var p = this;
+      (p.pool()[p.conv] || []).forEach(function (m) { p.add(m[0], m[1]); });
+      p.list.scrollTop = 0;
+      return;
+    }
+    this.step();
+  };
+  Panel.prototype.use = function (key) {
+    this.key = key;
+    this.conv = 0;
+    var h = this.el.querySelector(".d2-pv-h");
+    if (h && DYNAMICS[key]) h.textContent = WORDS.sample + " · " + DYNAMICS[key];
+    this.begin();
+  };
 
-  Array.prototype.forEach.call(sec.querySelectorAll("[data-k]"), function (e) {
-    var k = e.getAttribute("data-k");
-    e.addEventListener("mouseenter", function () { play(k); });
-    e.addEventListener("focus", function () { play(k); });
-    e.addEventListener("click", function () { play(k, true); });
+  Array.prototype.forEach.call(sec.querySelectorAll(".d2-pv"), function (el) {
+    var p = new Panel(el);
+    panels.push(p);
+    el.addEventListener("mouseenter", function () { p.held = true; p.sync(); });
+    el.addEventListener("mouseleave", function () { p.held = false; p.sync(); });
+    el.addEventListener("focusin", function () { p.held = true; p.sync(); });
+    el.addEventListener("focusout", function () { p.held = false; p.sync(); });
   });
 
-  var cta = sec.querySelector(".d2-cta");
-  if (cta && input) cta.addEventListener("click", function () { setTimeout(function () { input.focus(); }, 300); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        panels.forEach(function (p) {
+          if (p.el === e.target) { p.seen = e.isIntersecting; p.sync(); }
+        });
+      });
+    }, { threshold: 0.2 });
+    panels.forEach(function (p) { io.observe(p.el); });
+  } else {
+    panels.forEach(function (p) { p.seen = true; });
+  }
+  document.addEventListener("visibilitychange", function () { panels.forEach(function (p) { p.sync(); }); });
 
-  /* chat.js runs first (both deferred, chat.js earlier in the head), so a restored conversation is already in the log. */
-  /* a phone starts with no sample (a tap shows one beside it); desktop shows Chapter I in the card under the paths */
-  if (!state().narrow || q.get("state")) play(q.get("state") || "c1", true);
+  /* Chapter III: the selected dynamic plays in Chapter III's own panel; the other panels carry on untouched. */
+  var p3 = null;
+  panels.forEach(function (p) { if (p.el.hasAttribute("data-dynamic")) p3 = p; });
+  var cards = sec.querySelectorAll(".d2-path");
+  function choose(k) {
+    Array.prototype.forEach.call(cards, function (b) {
+      var on = b.getAttribute("data-k") === k;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (p3) p3.use(k);
+  }
+  Array.prototype.forEach.call(cards, function (b) {
+    /* a button: mouse, touch and keyboard (Enter/Space) all arrive as click */
+    b.addEventListener("click", function () { choose(b.getAttribute("data-k")); });
+  });
+
+  panels.forEach(function (p) {
+    if (p === p3) return;
+    p.begin();
+  });
+  var first = q.get("dynamic");
+  choose(DYNAMICS[first] ? first : "her");
 })();
